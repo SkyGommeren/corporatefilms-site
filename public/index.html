@@ -48,15 +48,15 @@ h1,h2,.name{text-shadow:.7px 0 1.5px currentColor,-.7px 0 1.5px currentColor,0 0
 .box .pic,.box::before,.room .pic,.team .pic,.btn,.pick span{box-shadow:0 0 3px var(--dim),0 0 16px var(--dim)}
 .top nav a,label,legend,.btn.line,.film .pic::after{text-shadow:0 0 2px currentColor,0 0 7px #ff4a30b0,0 0 20px #ff3a2080}
 .band,.serv li,.who>div{box-shadow:0 0 14px -1px var(--dim)}
-body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:repeating-linear-gradient(#0000,#00000021 2px,#0000 4px)}
+body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:repeating-linear-gradient(#0000,#00000026 2px,#0000 4px)}
 
 /* 90s tube: the beam can't hold a hard edge, so type and lines smear sideways and go slightly out of focus */
 p,li,.stat span,.by,.addr,footer a,footer span,input,textarea,.cal button,.cal .gr span{text-shadow:0 0 1px color-mix(in srgb,currentColor 70%,transparent),0 0 9px color-mix(in srgb,currentColor 45%,transparent)}
-.name,.top nav a,.bk,h2,h3,.say>p,.film p,.room p,.who p,.who a,.serv li,.book p,label,legend,figcaption,.stat b,.stat span,.btn,.pick span,footer span,footer a,.cal,.film .pic::after{filter:blur(.62px)}
-h2,.name,.stat b{filter:blur(.95px)}
+.name,.top nav a,.bk,h2,h3,.say>p,.film p,.room p,.who p,.who a,.serv li,.book p,label,legend,figcaption,.stat b,.stat span,.btn,.pick span,footer span,footer a,.cal,.film .pic::after{filter:blur(.31px)}
+h2,.name,.stat b{filter:blur(.48px)}
 .film p a,.who p a,.book p a,label .pick span,.pick label{filter:none}
-.box::before{filter:blur(.7px) brightness(1.15)}.box i{filter:blur(1px)}
-.ic svg{filter:blur(.6px)}
+.box::before{filter:blur(.35px) brightness(1.07)}.box i{filter:blur(.6px)}
+.ic svg{filter:blur(.3px)}
 
 /* Header: logo top left with the menu under it, Book and Instagram on the right */
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px 24px;padding:22px max(4vw,18px) 10px}
@@ -148,8 +148,8 @@ figcaption{margin-top:10px;color:var(--green)}
 .team .in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px clamp(28px,5vw,80px);align-items:center}
 .team .pic{aspect-ratio:1.5;border:2px solid var(--red)}
 .who{margin-top:28px;border-top:2px solid var(--red)}
-.who>div{padding:16px 0;border-bottom:2px solid var(--red)}
-.who a{display:inline-block;padding:6px 0}
+.who>div{padding:14px 0;border-bottom:2px solid var(--red)}
+.who a{display:inline-block;padding:4px 0 0}
 @media(max-width:760px){.team .in{grid-template-columns:minmax(0,1fr)}}
 
 /* Booking */
@@ -255,8 +255,12 @@ a:not(.film,.btn):hover,.film:hover h3{text-shadow:0 0 2px currentColor,0 0 8px 
 <div class="pic"><img loading="lazy" src="crt/sky.webp" alt="Sky Gommeren leaning beside a cinema camera, in grainy black and white"></div>
 <div><h2>The team</h2>
 <div class="who">
-<div><h3>Sky Gommeren</h3><p>Director of photography</p><a href="https://skygommeren.com/">skygommeren.com</a></div>
-<div><h3 style="text-transform:none">@r_odoc</h3><a href="https://www.instagram.com/r_odoc/">Instagram</a></div>
+<div><h3>Riley O’Doherty</h3><p>Director / Producer</p><a href="https://www.instagram.com/r_odoc/" target="_blank" rel="noopener">@r_odoc</a></div>
+<div><h3>Sky Gommeren</h3><p>Director of Photography / Marketing</p><a href="https://skygommeren.com/">skygommeren.com</a></div>
+<div><h3>Brandon Vancour</h3><p>Camera Operator</p></div>
+<div><h3>Ronin Sides</h3><p>Gaffer / Special Effects Supervisor</p></div>
+<div><h3>Kairo Ringia</h3><p>Editor / Visual Effects</p></div>
+<div><h3>Aimar Portillo</h3><p>Camera Operator / BTS Videographer</p></div>
 </div></div>
 </div></section>
 
