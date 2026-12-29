@@ -196,7 +196,7 @@ footer a{padding:6px 0}
 .pic{position:relative}
 .pic .co{position:absolute;inset:0;opacity:0;transition:opacity .3s}
 .pic .co+*{z-index:1}
-@media(hover:hover){
+@media all{/* no hover check: some touchscreen laptops claim to have no mouse */
 .film:hover .pic,.pic:has(.co):hover{z-index:10}
 .film:hover .co,.pic:hover .co{opacity:1;animation:tube .58s linear}
 .film:hover .pic::before,.pic:has(.co):hover::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#00000016 2px 4px)}
@@ -387,7 +387,11 @@ document.querySelectorAll('[data-empty]').forEach(e=>{const t=e.textContent;e.in
 $('send').addEventListener('click',e=>{if(!f.reportValidity()){e.preventDefault();return}
 const d=new FormData(f);e.currentTarget.href='mailto:corporatefilmz@gmail.com?subject='+encodeURIComponent(`Quote request: ${d.get('artist')}, ${d.get('kind')}`)+'&body='+encodeURIComponent(text());
 $('say').textContent='Opening your email app. If nothing happens, copy the message and send it to corporatefilmz@gmail.com.'});
-if(matchMedia('(hover:hover)').matches)document.querySelectorAll('.pic img[src^="crt/"]').forEach(g=>{const c=new Image;c.loading='lazy';c.alt='';c.className='co';c.src=g.getAttribute('src').replace('crt/','col/');c.style.objectPosition=getComputedStyle(g).objectPosition;g.after(c)});
+{const color=g=>{if(g.nextElementSibling?.className==='co')return;const c=new Image;c.loading='lazy';c.alt='';c.className='co';c.src=g.getAttribute('src').replace('crt/','col/');c.style.objectPosition=getComputedStyle(g).objectPosition;g.after(c)};
+const all=()=>document.querySelectorAll('.pic img[src^="crt/"]').forEach(color);
+// load the color stills up front with a mouse, one at a time on touch
+if(matchMedia('(any-hover:hover)').matches)all();
+else document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')all();else{const g=e.target.closest?.('.film,.pic')?.querySelector('img[src^="crt/"]');if(g)color(g)}})}
 const hot=window.claude?.hot;
 f.addEventListener('input',()=>hot?.snapshot?.(()=>Object.fromEntries(new FormData(f))));
 hot?.ready?.(d=>{for(const k in d||{})if(f.elements[k])f.elements[k].value=d[k]});
