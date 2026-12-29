@@ -471,12 +471,12 @@ const at=clamp(p/.85)*(levels.length-1),j=Math.min(levels.length-2,at|0),f=at-j,
 // color drifts to the photo's own across the whole load; the dots melt away near the end, then the sharp photo fades up
 const mix=ease(clamp((p-.08)/.77)),dots=1-ease(clamp((p-.55)/.42)),A=255*(1-ease(clamp((p-.86)/.14))),up=1+.75*dots,down=1-.62*dots;
 for(let q=0,i=0;q<n;q++,i+=4){const v=va[q]*g+vb[q]*f;let R,G,L,e;
-if(v>bay[q]){let m=(v-.25)*1.5;m=m<0?0:m>1?1:m;if(gray)R=G=L=150+100*m;else{R=138+110*m;G=212+42*m;L=88+70*m}e=up}
-else{const m=v*.45;if(gray)R=G=L=12+70*m;else{R=24+70*m;G=32+120*m;L=18+30*m}e=down}
+if(v>bay[q]){let m=(v-.25)*1.5;m=m<0?0:m>1?1:m;if(gray)R=G=L=88+52*m;else{R=138+110*m;G=212+42*m;L=88+70*m}e=up}
+else{const m=v*.45;if(gray)R=G=L=9+40*m;else{R=24+70*m;G=32+120*m;L=18+30*m}e=down}
 o[i]=R+((d[i]*g+D[i]*f)*e-R)*mix;o[i+1]=G+((d[i+1]*g+D[i+1]*f)*e-G)*mix;o[i+2]=L+((d[i+2]*g+D[i+2]*f)*e-L)*mix;o[i+3]=A}
 x.putImageData(out,0,0)};
 try{for(let N=5;N<W;N*=2)levels.push(level(N));levels.push(level(W));frame(0)}catch{pic.classList.remove('wait');return}
-pic.append(c);pic.classList.remove('wait');play(frame,()=>c.remove(),LOAD,1000)};
+pic.append(c);pic.classList.remove('wait');play(frame,()=>c.remove(),LOAD,42)};
 img.complete&&img.naturalWidth?go():(img.addEventListener('load',go,{once:true}),img.addEventListener('error',()=>pic.classList.remove('wait'),{once:true}))};
 
 // opening: everything starts tearing at once; the logo settles at 1 s, the menu at 2 s, Book and Instagram at 3 s.
