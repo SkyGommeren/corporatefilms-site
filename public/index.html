@@ -428,12 +428,12 @@ else document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')all(
 
 // Loading in: on the home page, text tears in sideways and stills load from dithered blur to clear, over 3 seconds
 if(!calm&&'IntersectionObserver' in window){
-const LOAD=3000,FPS=24,clamp=x=>x<0?0:x>1?1:x;
+const LOAD=3000,clamp=x=>x<0?0:x>1?1:x;
 const B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
 const NS='http://www.w3.org/2000/svg',defs=document.createElementNS(NS,'svg');defs.setAttribute('aria-hidden','true');defs.style.cssText='position:absolute;width:0;height:0';document.body.append(defs);
 let n=0;
-// runs draw(0 to 1) at 24 frames a second, then done()
-const play=(draw,done,LEN=LOAD)=>{let t0=0,last=-1;const f=t=>{t0||=t;const p=(t-t0)/LEN;if(p>=1)return done();const k=Math.floor((t-t0)*FPS/1000);if(k!==last){last=k;draw(p,k)}requestAnimationFrame(f)};requestAnimationFrame(f)};
+// runs draw(0 to 1) at 24 frames a second unless told otherwise, then done()
+const play=(draw,done,LEN=LOAD,FPS=24)=>{let t0=0,last=-1;const f=t=>{t0||=t;const p=(t-t0)/LEN;if(p>=1)return done();const k=Math.floor((t-t0)*FPS/1000);if(k!==last){last=k;draw(p,k)}requestAnimationFrame(f)};requestAnimationFrame(f)};
 
 const glitch=(el,parts,len,freq=.045,stagger=.5)=>{const id='tear'+n++,pad=Math.max(6,3600/(el.offsetHeight||100)),f=document.createElementNS(NS,'filter');
 for(const[k,v]of Object.entries({id,x:'-12%',y:-pad+'%',width:'124%',height:100+2*pad+'%','color-interpolation-filters':'sRGB'}))f.setAttribute(k,v);
@@ -454,25 +454,29 @@ parts.forEach((e,i)=>{const q=(p-stagger*i/parts.length)/.22;e.style.opacity=q<=
 
 const load=(pic,gray)=>{const img=pic.querySelector('img');img.loading='eager';const go=()=>{
 const px=pic.clientWidth>1500?3:2,W=Math.max(40,Math.round(pic.clientWidth/px)),H=Math.max(40,Math.round(pic.clientHeight/px)),c=document.createElement('canvas');c.className='load';c.width=W;c.height=H;
-const x=c.getContext('2d'),tiny=document.createElement('canvas'),work=document.createElement('canvas');work.width=W;work.height=H;
-const w=work.getContext('2d',{willReadFrequently:true}),t=tiny.getContext('2d'),iw=img.naturalWidth,ih=img.naturalHeight,sc=Math.max(W/iw,H/ih),pos=getComputedStyle(img).objectPosition.split(' ').map(v=>parseFloat(v)/100);
-const sw=W/sc,sh=H/sc,sx=(iw-sw)*(pos[0]??.5),sy=(ih-sh)*(pos[1]??.5),out=x.createImageData(W,H),o=out.data;
-let lo=0,hi=255;
+const x=c.getContext('2d'),iw=img.naturalWidth,ih=img.naturalHeight,sc=Math.max(W/iw,H/ih),pos=getComputedStyle(img).objectPosition.split(' ').map(v=>parseFloat(v)/100);
+const sw=W/sc,sh=H/sc,sx=(iw-sw)*(pos[0]??.5),sy=(ih-sh)*(pos[1]??.5),out=x.createImageData(W,H),o=out.data,n=W*H;
+const sheet=(w,h)=>{const e=document.createElement('canvas');e.width=w;e.height=h;const k=e.getContext('2d',{willReadFrequently:true});k.imageSmoothingQuality='high';return[e,k]};
+// ready-made blur levels, each twice as sharp as the one before; frames blend between neighbours so nothing jumps
+const levels=[];
+const level=N=>{const M=h=>Math.max(2,Math.round(h*H/W));let[e,k]=sheet(N,M(N));k.drawImage(img,sx,sy,sw,sh,0,0,N,M(N));
+for(let w=N;w<W;){w=Math.min(W,w*2);const[e2,k2]=sheet(w,w===W?H:M(w));k2.drawImage(e,0,0,e2.width,e2.height);e=e2;k=k2}
+const d=k.getImageData(0,0,W,H).data,v=new Float32Array(n),h=new Uint32Array(256);for(let i=0,q=0;q<n;q++,i+=4){v[q]=(d[i]*77+d[i+1]*150+d[i+2]*29)/256;h[v[q]|0]++}
+let a=0,lo=0,hi=255;for(;lo<255&&(a+=h[lo])<n*.08;lo++);for(a=0;hi>0&&(a+=h[hi])<n*.06;hi--);hi=Math.max(hi,lo+24);
+for(let q=0;q<n;q++)v[q]=clamp((v[q]-lo)/(hi-lo))**.85;return{d,v}};
+const bay=new Float32Array(n);for(let q=0;q<n;q++)bay[q]=B[((q/W|0)&3)*4+(q%W&3)];
+const ease=v=>v*v*(3-2*v);
 const frame=p=>{
-// blur: the picture starts about 5 samples wide and doubles its way up to full detail
-const N=Math.min(W,Math.round(5*(W/5)**clamp(p/.8))),M=Math.max(2,Math.round(N*H/W));tiny.width=N;tiny.height=M;t.imageSmoothingQuality='high';t.drawImage(img,sx,sy,sw,sh,0,0,N,M);
-w.imageSmoothingQuality='high';w.drawImage(tiny,0,0,W,H);const d=w.getImageData(0,0,W,H).data;
-const h=new Uint32Array(256);for(let i=0;i<d.length;i+=16)h[(d[i]*77+d[i+1]*150+d[i+2]*29)>>8]++;
-const tot=d.length/16;let a=0;for(lo=0;lo<255&&(a+=h[lo])<tot*.08;lo++);a=0;for(hi=255;hi>0&&(a+=h[hi])<tot*.06;hi--);hi=Math.max(hi,lo+24);
-// color drifts from green to the photo's own across the whole load; the dots melt away near the end, then the sharp photo fades up
-const ease=v=>v*v*(3-2*v),mix=ease(clamp((p-.08)/.77)),dots=1-ease(clamp((p-.55)/.42)),A=255*(1-ease(clamp((p-.86)/.14)));
-for(let y=0,i=0;y<H;y++)for(let X=0;X<W;X++,i+=4){const b=B[(y&3)*4+(X&3)],v=clamp(((d[i]*77+d[i+1]*150+d[i+2]*29)/256-lo)/(hi-lo))**.85;
-const on=v>b;let R,G,L,e;if(on){const m=clamp((v-.25)*1.5);if(gray)R=G=L=150+100*m;else{R=138+110*m;G=212+42*m;L=88+70*m}e=1+.75*dots}else{const m=v*.45;if(gray)R=G=L=12+70*m;else{R=24+70*m;G=32+120*m;L=18+30*m}e=1-.62*dots}
-o[i]=R+(d[i]*e-R)*mix;o[i+1]=G+(d[i+1]*e-G)*mix;o[i+2]=L+(d[i+2]*e-L)*mix;
-o[i+3]=A}
+const at=clamp(p/.85)*(levels.length-1),j=Math.min(levels.length-2,at|0),f=at-j,g=1-f,{d,v:va}=levels[j],{d:D,v:vb}=levels[j+1];
+// color drifts to the photo's own across the whole load; the dots melt away near the end, then the sharp photo fades up
+const mix=ease(clamp((p-.08)/.77)),dots=1-ease(clamp((p-.55)/.42)),A=255*(1-ease(clamp((p-.86)/.14))),up=1+.75*dots,down=1-.62*dots;
+for(let q=0,i=0;q<n;q++,i+=4){const v=va[q]*g+vb[q]*f;let R,G,L,e;
+if(v>bay[q]){let m=(v-.25)*1.5;m=m<0?0:m>1?1:m;if(gray)R=G=L=150+100*m;else{R=138+110*m;G=212+42*m;L=88+70*m}e=up}
+else{const m=v*.45;if(gray)R=G=L=12+70*m;else{R=24+70*m;G=32+120*m;L=18+30*m}e=down}
+o[i]=R+((d[i]*g+D[i]*f)*e-R)*mix;o[i+1]=G+((d[i+1]*g+D[i+1]*f)*e-G)*mix;o[i+2]=L+((d[i+2]*g+D[i+2]*f)*e-L)*mix;o[i+3]=A}
 x.putImageData(out,0,0)};
-try{frame(0)}catch{pic.classList.remove('wait');return}
-pic.append(c);pic.classList.remove('wait');play(frame,()=>c.remove())};
+try{for(let N=5;N<W;N*=2)levels.push(level(N));levels.push(level(W));frame(0)}catch{pic.classList.remove('wait');return}
+pic.append(c);pic.classList.remove('wait');play(frame,()=>c.remove(),LOAD,1000)};
 img.complete&&img.naturalWidth?go():(img.addEventListener('load',go,{once:true}),img.addEventListener('error',()=>pic.classList.remove('wait'),{once:true}))};
 
 // opening: everything starts tearing at once; the logo settles at 1 s, the menu at 2 s, Book and Instagram at 3 s.
