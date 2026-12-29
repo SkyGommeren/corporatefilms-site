@@ -192,7 +192,15 @@ footer a{padding:6px 0}
 @keyframes faulty{0%{opacity:.12}7%{opacity:.85}10%{opacity:.18}27%{opacity:.14}30%{opacity:1}35%{opacity:.35}39%{opacity:.9}44%{opacity:.2}62%{opacity:.28}65%{opacity:1}72%{opacity:.7}78%,100%{opacity:1}}
 @keyframes buzz{0%,54%{opacity:1}56%{opacity:.45}58%{opacity:.95}60%{opacity:.6}63%,86%{opacity:1}88%{opacity:.75}90%,100%{opacity:1}}
 @keyframes lamp{0%{filter:brightness(.45)}18%{filter:brightness(1.05)}30%{filter:brightness(.6)}50%{filter:brightness(1.2)}64%{filter:brightness(.9)}100%{filter:brightness(1.12)}}
+/* Pointing at a still: color flickers on, with the lines and grain at half strength */
+.pic{position:relative}
+.pic .co{position:absolute;inset:0;opacity:0;transition:opacity .3s}
+.pic .co+*{z-index:1}
 @media(hover:hover){
+.film:hover .pic,.pic:has(.co):hover{z-index:10}
+.film:hover .co,.pic:hover .co{opacity:1;animation:tube .58s linear}
+.film:hover .pic::before,.pic:has(.co):hover::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#00000016 2px 4px)}
+.film .pic::after{z-index:2}
 a:not(.film):hover,.btn:hover,.pick label:hover span,.film:hover h3,.film:hover .box::before,.film:hover .box i,.film:hover .pic::after{animation:tube .58s linear}
 .top nav a:hover,.bk:hover{animation:faulty 1.15s linear,buzz 3.4s linear 1.15s infinite}
 .top nav a:hover::after{transform:none}
@@ -379,6 +387,7 @@ document.querySelectorAll('[data-empty]').forEach(e=>{const t=e.textContent;e.in
 $('send').addEventListener('click',e=>{if(!f.reportValidity()){e.preventDefault();return}
 const d=new FormData(f);e.currentTarget.href='mailto:corporatefilmz@gmail.com?subject='+encodeURIComponent(`Quote request: ${d.get('artist')}, ${d.get('kind')}`)+'&body='+encodeURIComponent(text());
 $('say').textContent='Opening your email app. If nothing happens, copy the message and send it to corporatefilmz@gmail.com.'});
+if(matchMedia('(hover:hover)').matches)document.querySelectorAll('.pic img[src^="crt/"]').forEach(g=>{const c=new Image;c.loading='lazy';c.alt='';c.className='co';c.src=g.getAttribute('src').replace('crt/','col/');c.style.objectPosition=getComputedStyle(g).objectPosition;g.after(c)});
 const hot=window.claude?.hot;
 f.addEventListener('input',()=>hot?.snapshot?.(()=>Object.fromEntries(new FormData(f))));
 hot?.ready?.(d=>{for(const k in d||{})if(f.elements[k])f.elements[k].value=d[k]});
