@@ -108,7 +108,6 @@ h2,.name,.stat b{filter:blur(.15px)}
 .about .in{grid-template-columns:minmax(0,1fr)}.about .stats{grid-template-columns:minmax(0,1fr)}}
 
 /* Films, each drawn as a wireframe box */
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(48px,5vw,68px) clamp(34px,3.4vw,46px);margin-top:clamp(44px,5vw,64px);padding-right:18px}
 .film{display:block;text-decoration:none;color:var(--text);--c:var(--red)}
 .box{position:relative}
 .box::before{content:"";position:absolute;inset:0;translate:18px -18px;border:2px solid var(--c)}
@@ -116,15 +115,10 @@ h2,.name,.stat b{filter:blur(.15px)}
 /* stepped corners, fine enough that the tube blur turns them into a soft diagonal */
 .box i:nth-of-type(1){left:0;top:-3px}.box i:nth-of-type(2){left:100%;top:-3px}.box i:nth-of-type(3){left:100%;top:calc(100% - 3px)}
 .box .pic{position:relative;border:2px solid var(--c);overflow:hidden}
-.f12 img{object-position:50% 62%}
 .film .pic::after{content:"Watch";position:absolute;left:0;bottom:0;background:var(--bg);color:var(--c);border:2px solid var(--c);border-width:2px 2px 0 0;padding:7px 14px}
 .film h3{margin-top:16px}
 .film .by{color:var(--blue)}
 .film .say{max-width:56ch}
-.f12{grid-column:span 12}.f12 .pic{aspect-ratio:2.4}
-.f7{grid-column:span 7}.f5{grid-column:span 5}
-.f7 .pic,.f5 .pic{height:clamp(220px,31vw,400px)}
-@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.f12,.f7,.f5{grid-column:auto}.f12 .pic,.f7 .pic,.f5 .pic{height:auto;aspect-ratio:1.7}}
 
 /* On set */
 .room .head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 56px;align-items:end}
@@ -139,6 +133,9 @@ figcaption{margin-top:10px;color:var(--green)}
 /* Short films */
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px clamp(34px,3.4vw,46px);margin-top:48px;padding-right:18px}
 .three .pic{aspect-ratio:1.78}
+/* music videos: two across, all the same size, always in color */
+@media(min-width:761px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.two .film:first-child img{object-position:50% 45%}
 @media(max-width:760px){.three{grid-template-columns:minmax(0,1fr)}.three.tall{grid-template-columns:repeat(2,minmax(0,1fr))}.tall h3{font-size:14px}}
 
 @media(min-width:761px){.three.tall{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -270,7 +267,7 @@ a:not(.film,.btn):hover,.film:hover h3{text-shadow:0 0 2px currentColor,0 0 8px 
 </div></section>
 
 </div>
-<section class="page" data-view="music-videos" hidden><div class="in"><h2>Music videos</h2><div class="grid" id="videos"></div></div></section>
+<section class="page" data-view="music-videos" hidden><div class="in"><h2>Music videos</h2><div class="three two" id="videos"></div></div></section>
 <section class="page" data-view="films" hidden><div class="in"><h2>Films</h2><div class="three" id="shorts"></div></div></section>
 <section class="page" data-view="reels" hidden><div class="in"><h2>Reels</h2><div class="three tall" id="reelgrid"></div></div></section>
 <section class="page" data-view="commercial" hidden><div class="in"><h2>Commercial</h2><div class="three" data-empty="3">Coming soon</div></div></section>
@@ -314,12 +311,12 @@ a:not(.film,.btn):hover,.film:hover h3{text-shadow:0 0 2px currentColor,0 0 8px 
 {
 // Edit here: add a film by copying a line. yt is the code at the end of the YouTube link.
 const videos=[
-{t:'Replace Me',a:'Lonnie',y:'2026',yt:'rfGClhGrau0',img:'office-set',w:'f5',s:'A noir detective story.'},
-{t:'Life Is Not Fair',a:'J3Mob',y:'2024',yt:'dxYhDeRsrP0',img:'life',w:'f7',s:'Hyperpop rap, a dead channel and a lot of haze.'},
-{t:'Too Good For Me',a:'Lonnie',y:'2026',yt:'AibpK73T4PI',img:'too-good',w:'f12',s:'Inspired by David Fincher.'},
-{t:'Cherry Blossom',a:'The Ionics',y:'2026',yt:'-KTSIvZ-t2g',img:'cherry',w:'f7',s:'Indie rock on a hillside in Bakersfield.'},
-{t:'Carbon is a Human Cat',a:'J3Mob',y:'2026',yt:'ZSXyGgDGVr4',img:'carbon',w:'f5',s:'Run-and-gun around Los Angeles.'},
-{t:'Before the Morning',a:'cthrurio',yt:'bNvVjUj2p58',img:'morning',w:'f12',s:'Over 100K views on YouTube.'}];
+{t:'Replace Me',a:'Lonnie',y:'2026',yt:'rfGClhGrau0',img:'office-set',s:'A noir detective story.'},
+{t:'Life Is Not Fair',a:'J3Mob',y:'2024',yt:'dxYhDeRsrP0',img:'life',s:'Hyperpop rap, a dead channel and a lot of haze.'},
+{t:'Too Good For Me',a:'Lonnie',y:'2026',yt:'AibpK73T4PI',img:'too-good',s:'Inspired by David Fincher.'},
+{t:'Cherry Blossom',a:'The Ionics',y:'2026',yt:'-KTSIvZ-t2g',img:'cherry',s:'Indie rock on a hillside in Bakersfield.'},
+{t:'Carbon is a Human Cat',a:'J3Mob',y:'2026',yt:'ZSXyGgDGVr4',img:'carbon',s:'Run-and-gun around Los Angeles.'},
+{t:'Before the Morning',a:'cthrurio',yt:'bNvVjUj2p58',img:'morning',s:'Over 100K views on YouTube.'}];
 // Reels: ig is the code in the Instagram link, after /reel/
 const reels=[
 {t:'Casanova',a:'Calimini',ig:'DNYjDTjJg32',img:'r-casanova'},
@@ -337,8 +334,8 @@ const shorts=[
 {t:'Before It All Ends',y:'2026, in progress',yt:'bAv40FTqUrA',img:'before',s:'A man lives for 10,000 years, from the caves to the last human on Earth.'}];
 const kinds=['Music video','Reels','Concert','Short film'];
 const $=i=>document.getElementById(i);
-const film=f=>`<a class="film ${f.w||''}" href="${f.ig?`https://www.instagram.com/reel/${f.ig}/`:`https://www.youtube.com/watch?v=${f.yt}`}"${f.ig?' target="_blank" rel="noopener"':''}><div class="box"><div class="pic"><img loading="lazy" src="crt/${f.img}.webp" alt=""></div><i></i><i></i><i></i></div><h3>${f.t}</h3>${f.a||f.y?`<p class="by">${[f.a,f.y].filter(Boolean).join(', ')}</p>`:''}${f.s?`<p class="say">${f.s}</p>`:''}</a>`;
-$('videos').innerHTML=videos.map(film).join('');
+const film=f=>`<a class="film ${f.w||''}" href="${f.ig?`https://www.instagram.com/reel/${f.ig}/`:`https://www.youtube.com/watch?v=${f.yt}`}"${f.ig?' target="_blank" rel="noopener"':''}><div class="box"><div class="pic"><img loading="lazy" src="${f.c?'col':'crt'}/${f.img}.webp" alt=""></div><i></i><i></i><i></i></div><h3>${f.t}</h3>${f.a||f.y?`<p class="by">${[f.a,f.y].filter(Boolean).join(', ')}</p>`:''}${f.s?`<p class="say">${f.s}</p>`:''}</a>`;
+$('videos').innerHTML=videos.map(v=>film({...v,c:1})).join('');
 $('shorts').innerHTML=shorts.map(film).join('');
 $('reelgrid').innerHTML=reels.map(film).join('');
 $('pick').innerHTML=kinds.map((k,i)=>`<label><input type="radio" id="k${i}" name="kind" value="${k}"${i?'':' checked'}><span>${k}</span></label>`).join('');
