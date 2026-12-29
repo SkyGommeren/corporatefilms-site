@@ -463,11 +463,12 @@ const N=Math.min(W,Math.round(5*(W/5)**clamp(p/.8))),M=Math.max(2,Math.round(N*H
 w.imageSmoothingQuality='high';w.drawImage(tiny,0,0,W,H);const d=w.getImageData(0,0,W,H).data;
 const h=new Uint32Array(256);for(let i=0;i<d.length;i+=16)h[(d[i]*77+d[i+1]*150+d[i+2]*29)>>8]++;
 const tot=d.length/16;let a=0;for(lo=0;lo<255&&(a+=h[lo])<tot*.08;lo++);a=0;for(hi=255;hi>0&&(a+=h[hi])<tot*.06;hi--);hi=Math.max(hi,lo+24);
-const gone=clamp((p-.72)/.28);
+// color drifts from green to the photo's own across the whole load; the dots melt away near the end, then the sharp photo fades up
+const ease=v=>v*v*(3-2*v),mix=ease(clamp((p-.08)/.77)),dots=1-ease(clamp((p-.55)/.42)),A=255*(1-ease(clamp((p-.86)/.14)));
 for(let y=0,i=0;y<H;y++)for(let X=0;X<W;X++,i+=4){const b=B[(y&3)*4+(X&3)],v=clamp(((d[i]*77+d[i+1]*150+d[i+2]*29)/256-lo)/(hi-lo))**.85;
-if(v>b){const m=clamp((v-.25)*1.5);o[i]=138+110*m;o[i+1]=212+42*m;o[i+2]=88+70*m}else{const m=v*.45;o[i]=24+70*m;o[i+1]=32+120*m;o[i+2]=18+30*m}
-// the clear photo comes through dot by dot in the last stretch
-o[i+3]=gone>B[((y>>1)&3)*4+((X>>1)&3)]*.97?0:255}
+const on=v>b;let R,G,L,e;if(on){const m=clamp((v-.25)*1.5);R=138+110*m;G=212+42*m;L=88+70*m;e=1+.75*dots}else{const m=v*.45;R=24+70*m;G=32+120*m;L=18+30*m;e=1-.62*dots}
+o[i]=R+(d[i]*e-R)*mix;o[i+1]=G+(d[i+1]*e-G)*mix;o[i+2]=L+(d[i+2]*e-L)*mix;
+o[i+3]=A}
 x.putImageData(out,0,0)};
 try{frame(0)}catch{pic.classList.remove('wait');return}
 pic.append(c);pic.classList.remove('wait');play(frame,()=>c.remove())};
