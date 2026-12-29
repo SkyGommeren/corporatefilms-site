@@ -23,10 +23,11 @@
 :root{--show:"Corporate Display",Orbitron,"Arial Black",sans-serif;--bg:#030303;--red:#ea5a45;--green:#dcf2a0;--blue:#93b4ff;--text:#dbe3cb;--dim:#f0523c73}
 *{box-sizing:border-box;min-width:0}
 /* home page below the reel stays black until you scroll to it (see "Loading in" in the script) */
-body:not(.inner) .wait,html.boot .top>*{opacity:0!important}
+body:not(.inner) .wait,html.boot .top>*,html.boot .reel img{opacity:0!important}
 body:not(.inner) .band.dark,body:not(.inner) footer.dark{border-color:#0000;box-shadow:none}
 .band,footer{transition:border-color .6s}
-.pic canvas.load{position:absolute;inset:0;z-index:3;width:100%;height:100%;image-rendering:pixelated;filter:blur(.35px);pointer-events:none}
+.reel canvas.load{z-index:1!important}
+canvas.load{position:absolute;inset:0;z-index:3;width:100%;height:100%;image-rendering:pixelated;filter:blur(.35px);pointer-events:none}
 /* no text cursor when clicking around the page, only in the boxes people type in */
 html{caret-color:transparent}input:not([readonly]),textarea{caret-color:var(--green)}
 .top,.top *,h1,h2,h3,.btn,label,legend,.film,.box,.pic,.stat,.cal,figcaption{-webkit-user-select:none;user-select:none}
@@ -434,7 +435,7 @@ let n=0;
 // runs draw(0 to 1) at 24 frames a second, then done()
 const play=(draw,done,LEN=LOAD)=>{let t0=0,last=-1;const f=t=>{t0||=t;const p=(t-t0)/LEN;if(p>=1)return done();const k=Math.floor((t-t0)*FPS/1000);if(k!==last){last=k;draw(p,k)}requestAnimationFrame(f)};requestAnimationFrame(f)};
 
-const glitch=(el,parts,len,freq=.045)=>{const id='tear'+n++,pad=Math.max(6,3600/(el.offsetHeight||100)),f=document.createElementNS(NS,'filter');
+const glitch=(el,parts,len,freq=.045,stagger=.5)=>{const id='tear'+n++,pad=Math.max(6,3600/(el.offsetHeight||100)),f=document.createElementNS(NS,'filter');
 for(const[k,v]of Object.entries({id,x:'-12%',y:-pad+'%',width:'124%',height:100+2*pad+'%','color-interpolation-filters':'sRGB'}))f.setAttribute(k,v);
 f.innerHTML=`<feTurbulence type="fractalNoise" baseFrequency="0.0001 ${freq}" numOctaves="2" seed="1"/><feComponentTransfer result="n"><feFuncR type="discrete" tableValues="0 .12 .3 .5 .5 .5 .7 .88 1"/></feComponentTransfer>
 <feDisplacementMap in="SourceGraphic" in2="n" xChannelSelector="R" yChannelSelector="A" scale="0" result="a"/><feColorMatrix in="a" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="red"/>
@@ -448,11 +449,11 @@ play((p,k)=>{
 // hard tears at first, then shorter bursts with still frames between them
 const left=(1-p)**1.6,burst=p<.22||Math.random()<.2+.55*left,amp=burst?150*left+6:0;
 turb.setAttribute('seed',1+(k*7)%97);map.setAttribute('scale',(amp*(.5+Math.random())).toFixed(1));off.setAttribute('dx',(burst?(Math.random()-.5)*18*left:0).toFixed(1));
-parts.forEach((e,i)=>{const q=(p-.5*i/parts.length)/.22;e.style.opacity=q<=0?0:q>=1?1:Math.random()<.25+.75*q?1:.12})},
+parts.forEach((e,i)=>{const q=(p-stagger*i/parts.length)/.22;e.style.opacity=q<=0?0:q>=1?1:Math.random()<.25+.75*q?1:.12})},
 ()=>{el.style.filter='';parts.forEach(e=>e.style.opacity='');f.remove()},len)};
 
-const load=pic=>{const img=pic.querySelector('img');img.loading='eager';const go=()=>{
-const W=Math.max(40,Math.round(pic.clientWidth/2)),H=Math.max(40,Math.round(pic.clientHeight/2)),c=document.createElement('canvas');c.className='load';c.width=W;c.height=H;
+const load=(pic,gray)=>{const img=pic.querySelector('img');img.loading='eager';const go=()=>{
+const px=pic.clientWidth>1500?3:2,W=Math.max(40,Math.round(pic.clientWidth/px)),H=Math.max(40,Math.round(pic.clientHeight/px)),c=document.createElement('canvas');c.className='load';c.width=W;c.height=H;
 const x=c.getContext('2d'),tiny=document.createElement('canvas'),work=document.createElement('canvas');work.width=W;work.height=H;
 const w=work.getContext('2d',{willReadFrequently:true}),t=tiny.getContext('2d'),iw=img.naturalWidth,ih=img.naturalHeight,sc=Math.max(W/iw,H/ih),pos=getComputedStyle(img).objectPosition.split(' ').map(v=>parseFloat(v)/100);
 const sw=W/sc,sh=H/sc,sx=(iw-sw)*(pos[0]??.5),sy=(ih-sh)*(pos[1]??.5),out=x.createImageData(W,H),o=out.data;
@@ -466,7 +467,7 @@ const tot=d.length/16;let a=0;for(lo=0;lo<255&&(a+=h[lo])<tot*.08;lo++);a=0;for(
 // color drifts from green to the photo's own across the whole load; the dots melt away near the end, then the sharp photo fades up
 const ease=v=>v*v*(3-2*v),mix=ease(clamp((p-.08)/.77)),dots=1-ease(clamp((p-.55)/.42)),A=255*(1-ease(clamp((p-.86)/.14)));
 for(let y=0,i=0;y<H;y++)for(let X=0;X<W;X++,i+=4){const b=B[(y&3)*4+(X&3)],v=clamp(((d[i]*77+d[i+1]*150+d[i+2]*29)/256-lo)/(hi-lo))**.85;
-const on=v>b;let R,G,L,e;if(on){const m=clamp((v-.25)*1.5);R=138+110*m;G=212+42*m;L=88+70*m;e=1+.75*dots}else{const m=v*.45;R=24+70*m;G=32+120*m;L=18+30*m;e=1-.62*dots}
+const on=v>b;let R,G,L,e;if(on){const m=clamp((v-.25)*1.5);if(gray)R=G=L=150+100*m;else{R=138+110*m;G=212+42*m;L=88+70*m}e=1+.75*dots}else{const m=v*.45;if(gray)R=G=L=12+70*m;else{R=24+70*m;G=32+120*m;L=18+30*m}e=1-.62*dots}
 o[i]=R+(d[i]*e-R)*mix;o[i+1]=G+(d[i+1]*e-G)*mix;o[i+2]=L+(d[i+2]*e-L)*mix;
 o[i+3]=A}
 x.putImageData(out,0,0)};
@@ -474,11 +475,11 @@ try{frame(0)}catch{pic.classList.remove('wait');return}
 pic.append(c);pic.classList.remove('wait');play(frame,()=>c.remove())};
 img.complete&&img.naturalWidth?go():(img.addEventListener('load',go,{once:true}),img.addEventListener('error',()=>pic.classList.remove('wait'),{once:true}))};
 
-// opening: logo at 2 s, menu at 3 s, Book and Instagram at 5 s
+// opening: everything starts tearing at once; the logo settles at 1 s, the menu at 2 s, Book and Instagram at 3 s.
+// behind them the reel's still loads from black and white dots into color over 3 s
 const boot=document.documentElement.classList;
-if(boot.contains('boot')){[['.name',2000],['.top nav',3000],['.icons',5000]].forEach(([sel,at])=>{const e=document.querySelector(sel);e.classList.add('wait');
-const go=()=>{if(!e.classList.contains('wait'))return;glitch(e,sel==='.name'?[e]:[...e.children],1500,.11)};
-e.addEventListener('focusin',go);e.addEventListener('focus',go);setTimeout(go,Math.max(0,at-performance.now()))});boot.remove('boot')}
+if(boot.contains('boot')){box.classList.add('wait');load(box,true);
+[['.name',1000],['.top nav',2000],['.icons',3000]].forEach(([sel,len])=>{const e=document.querySelector(sel);glitch(e,sel==='.name'?[e]:[...e.children],len,.11,0)});boot.remove('boot')}
 
 const home=document.querySelector('[data-view=home]'),foot=document.querySelector('footer'),q=e=>[...e.querySelectorAll(':scope>*')];
 const say=home.querySelector('.say'),stats=home.querySelector('.stats'),crew=home.querySelector('.team .in>div:last-child');
