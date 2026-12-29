@@ -22,6 +22,11 @@
 @font-face{font-family:"Corporate Display";src:url(slant.woff2) format("woff2");font-display:swap}
 :root{--show:"Corporate Display",Orbitron,"Arial Black",sans-serif;--bg:#030303;--red:#ea5a45;--green:#dcf2a0;--blue:#93b4ff;--text:#dbe3cb;--dim:#f0523c73}
 *{box-sizing:border-box;min-width:0}
+/* home page below the reel stays black until you scroll to it (see "Loading in" in the script) */
+body:not(.inner) .wait{opacity:0!important}
+body:not(.inner) .band.dark,body:not(.inner) footer.dark{border-color:#0000;box-shadow:none}
+.band,footer{transition:border-color .6s}
+.pic canvas.load{position:absolute;inset:0;z-index:3;width:100%;height:100%;image-rendering:pixelated;filter:blur(.35px);pointer-events:none}
 /* no text cursor when clicking around the page, only in the boxes people type in */
 html{caret-color:transparent}input:not([readonly]),textarea{caret-color:var(--green)}
 .top,.top *,h1,h2,h3,.btn,label,legend,.film,.box,.pic,.stat,.cal,figcaption{-webkit-user-select:none;user-select:none}
@@ -414,6 +419,64 @@ const all=()=>document.querySelectorAll('.pic img[src^="crt/"]').forEach(color);
 // load the color stills up front with a mouse, one at a time on touch
 if(matchMedia('(any-hover:hover)').matches)all();
 else document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')all();else{const g=e.target.closest?.('.film,.pic')?.querySelector('img[src^="crt/"]');if(g)color(g)}})}
+
+// Loading in: on the home page, text tears in sideways and stills load from dithered blur to clear, over 3 seconds
+if(!calm&&'IntersectionObserver' in window){
+const LOAD=3000,FPS=24,clamp=x=>x<0?0:x>1?1:x;
+const B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+const NS='http://www.w3.org/2000/svg',defs=document.createElementNS(NS,'svg');defs.setAttribute('aria-hidden','true');defs.style.cssText='position:absolute;width:0;height:0';document.body.append(defs);
+let n=0;
+// runs draw(0 to 1) at 24 frames a second, then done()
+const play=(draw,done)=>{let t0=0,last=-1;const f=t=>{t0||=t;const p=(t-t0)/LOAD;if(p>=1)return done();const k=Math.floor((t-t0)*FPS/1000);if(k!==last){last=k;draw(p,k)}requestAnimationFrame(f)};requestAnimationFrame(f)};
+
+const glitch=(el,parts)=>{const id='tear'+n++,f=document.createElementNS(NS,'filter');
+for(const[k,v]of Object.entries({id,x:'-12%',y:'-6%',width:'124%',height:'112%','color-interpolation-filters':'sRGB'}))f.setAttribute(k,v);
+f.innerHTML=`<feTurbulence type="fractalNoise" baseFrequency="0.0001 0.045" numOctaves="2" seed="1"/><feComponentTransfer result="n"><feFuncR type="discrete" tableValues="0 .12 .3 .5 .5 .5 .7 .88 1"/></feComponentTransfer>
+<feDisplacementMap in="SourceGraphic" in2="n" xChannelSelector="R" yChannelSelector="A" scale="0" result="a"/><feColorMatrix in="a" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="red"/>
+<feOffset in="a" dx="0" result="b"/><feColorMatrix in="b" values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cyan"/><feBlend in="red" in2="cyan" mode="screen"/>`;
+// keep the tear sideways only: the map's alpha is always 1, so cancel its vertical pull
+f.querySelector('feDisplacementMap').setAttribute('yChannelSelector','B');
+const flat=f.querySelector('feComponentTransfer');flat.insertAdjacentHTML('beforeend','<feFuncB type="linear" slope="0" intercept=".5"/><feFuncA type="linear" slope="0" intercept="1"/>');
+defs.append(f);const turb=f.querySelector('feTurbulence'),map=f.querySelector('feDisplacementMap'),off=f.querySelector('feOffset');
+parts.forEach(e=>e.style.opacity=0);el.classList.remove('wait');el.style.filter=`url(#${id})`;
+play((p,k)=>{
+// hard tears at first, then shorter bursts with still frames between them
+const left=(1-p)**1.6,burst=p<.22||Math.random()<.2+.55*left,amp=burst?150*left+6:0;
+turb.setAttribute('seed',1+(k*7)%97);map.setAttribute('scale',(amp*(.5+Math.random())).toFixed(1));off.setAttribute('dx',(burst?(Math.random()-.5)*18*left:0).toFixed(1));
+parts.forEach((e,i)=>{const q=(p-.5*i/parts.length)/.22;e.style.opacity=q<=0?0:q>=1?1:Math.random()<.25+.75*q?1:.12})},
+()=>{el.style.filter='';parts.forEach(e=>e.style.opacity='');f.remove()})};
+
+const load=pic=>{const img=pic.querySelector('img');img.loading='eager';const go=()=>{
+const W=Math.max(40,Math.round(pic.clientWidth/2)),H=Math.max(40,Math.round(pic.clientHeight/2)),c=document.createElement('canvas');c.className='load';c.width=W;c.height=H;
+const x=c.getContext('2d'),tiny=document.createElement('canvas'),work=document.createElement('canvas');work.width=W;work.height=H;
+const w=work.getContext('2d',{willReadFrequently:true}),t=tiny.getContext('2d'),iw=img.naturalWidth,ih=img.naturalHeight,sc=Math.max(W/iw,H/ih),pos=getComputedStyle(img).objectPosition.split(' ').map(v=>parseFloat(v)/100);
+const sw=W/sc,sh=H/sc,sx=(iw-sw)*(pos[0]??.5),sy=(ih-sh)*(pos[1]??.5),out=x.createImageData(W,H),o=out.data;
+let lo=0,hi=255;
+const frame=p=>{
+// blur: the picture starts about 5 samples wide and doubles its way up to full detail
+const N=Math.min(W,Math.round(5*(W/5)**clamp(p/.8))),M=Math.max(2,Math.round(N*H/W));tiny.width=N;tiny.height=M;t.imageSmoothingQuality='high';t.drawImage(img,sx,sy,sw,sh,0,0,N,M);
+w.imageSmoothingQuality='high';w.drawImage(tiny,0,0,W,H);const d=w.getImageData(0,0,W,H).data;
+const h=new Uint32Array(256);for(let i=0;i<d.length;i+=16)h[(d[i]*77+d[i+1]*150+d[i+2]*29)>>8]++;
+const tot=d.length/16;let a=0;for(lo=0;lo<255&&(a+=h[lo])<tot*.08;lo++);a=0;for(hi=255;hi>0&&(a+=h[hi])<tot*.06;hi--);hi=Math.max(hi,lo+24);
+const gone=clamp((p-.72)/.28);
+for(let y=0,i=0;y<H;y++)for(let X=0;X<W;X++,i+=4){const b=B[(y&3)*4+(X&3)],v=clamp(((d[i]*77+d[i+1]*150+d[i+2]*29)/256-lo)/(hi-lo))**.85;
+if(v>b){const m=clamp((v-.25)*1.5);o[i]=138+110*m;o[i+1]=212+42*m;o[i+2]=88+70*m}else{const m=v*.45;o[i]=24+70*m;o[i+1]=32+120*m;o[i+2]=18+30*m}
+// the clear photo comes through dot by dot in the last stretch
+o[i+3]=gone>B[((y>>1)&3)*4+((X>>1)&3)]*.97?0:255}
+x.putImageData(out,0,0)};
+try{frame(0)}catch{pic.classList.remove('wait');return}
+pic.append(c);pic.classList.remove('wait');play(frame,()=>c.remove())};
+img.complete&&img.naturalWidth?go():(img.addEventListener('load',go,{once:true}),img.addEventListener('error',()=>pic.classList.remove('wait'),{once:true}))};
+
+const home=document.querySelector('[data-view=home]'),foot=document.querySelector('footer'),q=e=>[...e.querySelectorAll(':scope>*')];
+const say=home.querySelector('.say'),stats=home.querySelector('.stats'),crew=home.querySelector('.team .in>div:last-child');
+const jobs=new Map([[say,()=>glitch(say,q(say))],[stats,()=>glitch(stats,q(stats))],[crew,()=>glitch(crew,[crew.querySelector('h2'),...q(crew.querySelector('.who'))])],[foot,()=>glitch(foot,q(foot))]]);
+home.querySelectorAll('.pic').forEach(e=>jobs.set(e,()=>load(e)));
+const start=e=>{const j=jobs.get(e);if(!j||document.body.classList.contains('inner'))return;jobs.delete(e);seen.unobserve(e);(e.closest('.band')||e).classList.remove('dark');j()};
+const seen=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&start(e.target)),{rootMargin:'0px 0px -18% 0px'});
+const end=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&start(e.target)));
+jobs.forEach((_,e)=>{e.classList.add('wait');(e.closest('.band')||e).classList.add('dark');(e===foot?end:seen).observe(e);e.addEventListener('focusin',()=>start(e))});
+}
 const hot=window.claude?.hot;
 f.addEventListener('input',()=>hot?.snapshot?.(()=>Object.fromEntries(new FormData(f))));
 hot?.ready?.(d=>{for(const k in d||{})if(f.elements[k])f.elements[k].value=d[k]});
