@@ -64,7 +64,7 @@ h2,.name,.stat b{filter:blur(.15px)}
 .top nav{grid-column:1/-1;margin-top:-6px;display:flex;flex-wrap:wrap;gap:0 24px}
 .top nav a{position:relative;color:var(--red);padding:10px 0 9px;font-size:13px;line-height:1;text-decoration:none}
 /* underline draws in from the left; the page you're on keeps it */
-.top nav a::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:2px;background:currentColor;box-shadow:0 0 7px #ff4a30;transform:scaleX(0);transform-origin:0 50%;transition:transform .4167s linear(0.254 0% 10%,0.532 10% 20%,0.744 20% 30%,0.859 30% 40%,0.922 40% 50%,0.959 50% 60%,0.98 60% 70%,0.992 70% 80%,0.998 80% 90%,1 90% 100%)}/* cubic-bezier(.3,.7,.2,1) held at 24 fps, 10 frames */
+.top nav a::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:2px;background:currentColor;box-shadow:0 0 7px #ff4a30;transform:scaleX(0);transform-origin:0 50%;transition:transform .3333s linear(0.324 0% 12.5%,0.652 12.5% 25%,0.837 25% 37.5%,0.922 37.5% 50%,0.965 50% 62.5%,0.987 62.5% 75%,0.997 75% 87.5%,1 87.5% 100%)}/* cubic-bezier(.3,.7,.2,1) held at 24 fps, 8 frames */
 .top nav a[aria-current]::after{transform:none}
 .name{justify-self:start;transform-origin:0 0;transform:translate(-2.1px,-1.2px);color:var(--green);font-size:33.14px;line-height:1;text-decoration:none}
 .name br{display:none}
