@@ -221,7 +221,7 @@ a:not(.film,.btn):hover,.film:hover h3{text-shadow:0 0 2px currentColor,0 0 8px 
 </div>
 <section class="page" data-view="music-videos" hidden><div class="in"><h2>Music videos</h2><div class="grid" id="videos"></div></div></section>
 <section class="page" data-view="films" hidden><div class="in"><h2>Films</h2><div class="three" id="shorts"></div></div></section>
-<section class="page" data-view="reels" hidden><div class="in"><h2>Reels</h2><div class="three tall" id="reels"></div></div></section>
+<section class="page" data-view="reels" hidden><div class="in"><h2>Reels</h2><div class="three tall" id="reelgrid"></div></div></section>
 <section class="page" data-view="commercial" hidden><div class="in"><h2>Commercial</h2><div class="three" data-empty="3">Coming soon</div></div></section>
 <section class="page room" data-view="on-set" hidden><div class="in">
 <div class="head"><h2>The detective’s office was our dining area.</h2>
@@ -288,7 +288,7 @@ const $=i=>document.getElementById(i);
 const film=f=>`<a class="film ${f.w||''}" href="${f.ig?`https://www.instagram.com/reel/${f.ig}/`:`https://www.youtube.com/watch?v=${f.yt}`}"${f.ig?' target="_blank" rel="noopener"':''}><div class="box"><div class="pic"><img loading="lazy" src="crt/${f.img}.webp" alt=""></div><i></i><i></i><i></i></div><h3>${f.t}</h3>${f.a||f.y?`<p class="by">${[f.a,f.y].filter(Boolean).join(', ')}</p>`:''}${f.s?`<p class="say">${f.s}</p>`:''}</a>`;
 $('videos').innerHTML=videos.map(film).join('');
 $('shorts').innerHTML=shorts.map(film).join('');
-$('reels').innerHTML=reels.map(film).join('');
+$('reelgrid').innerHTML=reels.map(film).join('');
 $('pick').innerHTML=kinds.map((k,i)=>`<label><input type="radio" id="k${i}" name="kind" value="${k}"${i?'':' checked'}><span>${k}</span></label>`).join('');
 const f=$('order');
 const text=()=>{const d=Object.fromEntries(new FormData(f));return [`Hi Corporate Films, I'd like a quote for a shoot.`,`Artist: ${d.artist}`,`Type: ${d.kind}`,d.song&&`Project: ${d.song}`,d.when&&`When: ${d.when}`,d.link&&`Track: ${d.link}`,d.idea&&`Idea: ${d.idea}`].filter(Boolean).join('\n')};
