@@ -194,11 +194,11 @@ footer a{padding:6px 0}
 
 /* Pointing at anything clickable: it stutters on like a fluorescent tube, then stays lit with a glow */
 /* half as deep, for the thumbnails */
-@keyframes tubelow{0%{opacity:0.5}14%{opacity:0.94}25%{opacity:0.62}40%{opacity:0.98}53%{opacity:0.8}67%{opacity:1}79%{opacity:0.92}90%{opacity:1}95%{opacity:0.98}100%{opacity:1}}
-@keyframes tube{0%{opacity:0.25}14%{opacity:0.9}25%{opacity:0.4}40%{opacity:0.97}53%{opacity:0.68}67%{opacity:1}79%{opacity:0.87}90%{opacity:1}95%{opacity:0.96}100%{opacity:1}}
-/* a tube that struggles to start, then buzzes with the odd dropout */
-@keyframes faulty{0%{opacity:0.35}8%{opacity:0.92}13%{opacity:0.38}22%{opacity:0.96}28%{opacity:0.5}38%{opacity:1}45%{opacity:0.66}54%{opacity:0.98}61%{opacity:0.8}70%{opacity:1}77%{opacity:0.9}86%{opacity:1}92%{opacity:0.96}100%{opacity:1}}
-@keyframes lamp{0%{filter:brightness(0.68)}14%{filter:brightness(1.08)}25%{filter:brightness(0.78)}40%{filter:brightness(1.1)}53%{filter:brightness(0.92)}67%{filter:brightness(1.08)}79%{filter:brightness(1)}90%{filter:brightness(1.07)}100%{filter:brightness(1.06)}}
+@keyframes tubelow{0%{opacity:0.675}14%{opacity:0.961}25%{opacity:0.753}40%{opacity:0.987}53%{opacity:0.87}67%{opacity:1}79%{opacity:0.948}90%{opacity:1}95%{opacity:0.987}100%{opacity:1}}
+@keyframes tube{0%{opacity:0.512}14%{opacity:0.935}25%{opacity:0.61}40%{opacity:0.98}53%{opacity:0.792}67%{opacity:1}79%{opacity:0.915}90%{opacity:1}95%{opacity:0.974}100%{opacity:1}}
+/* a tube that struggles to start, then settles */
+@keyframes faulty{0%{opacity:0.577}8%{opacity:0.948}13%{opacity:0.597}22%{opacity:0.974}28%{opacity:0.675}38%{opacity:1}45%{opacity:0.779}54%{opacity:0.987}61%{opacity:0.87}70%{opacity:1}77%{opacity:0.935}86%{opacity:1}92%{opacity:0.974}100%{opacity:1}}
+@keyframes lamp{0%{filter:brightness(0.813)}14%{filter:brightness(1.073)}25%{filter:brightness(0.878)}40%{filter:brightness(1.086)}53%{filter:brightness(0.969)}67%{filter:brightness(1.073)}79%{filter:brightness(1.021)}90%{filter:brightness(1.067)}100%{filter:brightness(1.06)}}
 /* Pointing at a still: color flickers on, with the lines and grain at half strength */
 .pic{position:relative}
 .pic .co{position:absolute;inset:0;opacity:0;transition:opacity .3s}
