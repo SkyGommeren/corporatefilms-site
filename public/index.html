@@ -123,9 +123,9 @@ figcaption{margin-top:10px;color:var(--green)}
 /* Short films */
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px clamp(34px,3.4vw,46px);margin-top:48px;padding-right:18px}
 .three .pic{aspect-ratio:1.78}
-@media(max-width:760px){.three{grid-template-columns:minmax(0,1fr)}.three.tall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.three{grid-template-columns:minmax(0,1fr)}.three.tall{grid-template-columns:repeat(2,minmax(0,1fr))}.tall h3{font-size:14px}}
 
-@media(min-width:761px){.three.tall{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:761px){.three.tall{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tall .pic{aspect-ratio:.5625}
 .empty{--c:var(--red)}.empty .pic{display:grid;place-items:center;background:var(--bg);color:var(--blue);text-align:center;padding:16px}
 
@@ -221,7 +221,7 @@ a:not(.film,.btn):hover,.film:hover h3{text-shadow:0 0 2px currentColor,0 0 8px 
 </div>
 <section class="page" data-view="music-videos" hidden><div class="in"><h2>Music videos</h2><div class="grid" id="videos"></div></div></section>
 <section class="page" data-view="films" hidden><div class="in"><h2>Films</h2><div class="three" id="shorts"></div></div></section>
-<section class="page" data-view="reels" hidden><div class="in"><h2>Reels</h2><div class="three tall" data-empty="4">Coming soon</div></div></section>
+<section class="page" data-view="reels" hidden><div class="in"><h2>Reels</h2><div class="three tall" id="reels"></div></div></section>
 <section class="page" data-view="commercial" hidden><div class="in"><h2>Commercial</h2><div class="three" data-empty="3">Coming soon</div></div></section>
 <section class="page room" data-view="on-set" hidden><div class="in">
 <div class="head"><h2>The detective’s office was our dining area.</h2>
@@ -266,16 +266,29 @@ const videos=[
 {t:'Life Is Not Fair',a:'J3Mob',y:'2024',yt:'dxYhDeRsrP0',img:'life',w:'f7',s:'Hyperpop rap, a dead channel and a lot of haze.'},
 {t:'Too Good For Me',a:'Lonnie',y:'2026',yt:'AibpK73T4PI',img:'too-good',w:'f12',s:'Inspired by David Fincher.'},
 {t:'Cherry Blossom',a:'The Ionics',y:'2026',yt:'-KTSIvZ-t2g',img:'cherry',w:'f7',s:'Indie rock on a hillside in Bakersfield.'},
-{t:'Carbon is a Human Cat',a:'J3Mob',y:'2026',yt:'ZSXyGgDGVr4',img:'carbon',w:'f5',s:'Run-and-gun around Los Angeles.'}];
+{t:'Carbon is a Human Cat',a:'J3Mob',y:'2026',yt:'ZSXyGgDGVr4',img:'carbon',w:'f5',s:'Run-and-gun around Los Angeles.'},
+{t:'Before the Morning',a:'cthrurio',yt:'bNvVjUj2p58',img:'morning',w:'f12',s:'Over 100K views on YouTube.'}];
+// Reels: ig is the code in the Instagram link, after /reel/
+const reels=[
+{t:'Casanova',a:'Calimini',ig:'DNYjDTjJg32',img:'r-casanova'},
+{t:'Journey Skye',a:'@journey_skye',ig:'DanySR3hNVT',img:'r-journey'},
+{t:'Cartman',a:'J3Mob',ig:'DXPi95gmijT',img:'r-cartman'},
+{t:'Meet Your Family',a:'Calimini',ig:'DKkQEjHRxj3',img:'r-family'},
+{t:'U a Bad Person',a:'J3Mob',ig:'DXSwEErxroy',img:'r-person'},
+{t:'Shit Gets Ugly',a:'Journey Skye',ig:'DWoqHlLAoFD',img:'r-ugly'},
+{t:'It’s Everything',a:'Short film teaser',ig:'DbCwociP0N2',img:'r-everything'},
+{t:'Too Good For Me',a:'Lonnie, teaser',ig:'DXVSbNQDaIn',img:'r-toogood'},
+{t:'The Big Reveal',a:'thatcolorprple',ig:'DN49QCPjnFa',img:'r-reveal'}];
 const shorts=[
 {t:'Titan',y:'2024',yt:'uS3PiGcjX74',img:'titan',s:'A bounty hunter delivers an important package.'},
 {t:'Monkey Man',y:'',yt:'g8YOJmyveqA',img:'monkey',s:''},
 {t:'Before It All Ends',y:'2026, in progress',yt:'bAv40FTqUrA',img:'before',s:'A man lives for 10,000 years, from the caves to the last human on Earth.'}];
 const kinds=['Music video','Reels','Concert','Short film'];
 const $=i=>document.getElementById(i);
-const film=f=>`<a class="film ${f.w||''}" href="https://www.youtube.com/watch?v=${f.yt}"><div class="box"><div class="pic"><img loading="lazy" src="crt/${f.img}.webp" alt=""></div><i></i><i></i><i></i></div><h3>${f.t}</h3>${f.a||f.y?`<p class="by">${[f.a,f.y].filter(Boolean).join(', ')}</p>`:''}${f.s?`<p class="say">${f.s}</p>`:''}</a>`;
+const film=f=>`<a class="film ${f.w||''}" href="${f.ig?`https://www.instagram.com/reel/${f.ig}/`:`https://www.youtube.com/watch?v=${f.yt}`}"${f.ig?' target="_blank" rel="noopener"':''}><div class="box"><div class="pic"><img loading="lazy" src="crt/${f.img}.webp" alt=""></div><i></i><i></i><i></i></div><h3>${f.t}</h3>${f.a||f.y?`<p class="by">${[f.a,f.y].filter(Boolean).join(', ')}</p>`:''}${f.s?`<p class="say">${f.s}</p>`:''}</a>`;
 $('videos').innerHTML=videos.map(film).join('');
 $('shorts').innerHTML=shorts.map(film).join('');
+$('reels').innerHTML=reels.map(film).join('');
 $('pick').innerHTML=kinds.map((k,i)=>`<label><input type="radio" id="k${i}" name="kind" value="${k}"${i?'':' checked'}><span>${k}</span></label>`).join('');
 const f=$('order');
 const text=()=>{const d=Object.fromEntries(new FormData(f));return [`Hi Corporate Films, I'd like a quote for a shoot.`,`Artist: ${d.artist}`,`Type: ${d.kind}`,d.song&&`Project: ${d.song}`,d.when&&`When: ${d.when}`,d.link&&`Track: ${d.link}`,d.idea&&`Idea: ${d.idea}`].filter(Boolean).join('\n')};
