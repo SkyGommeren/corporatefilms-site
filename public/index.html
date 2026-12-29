@@ -154,6 +154,22 @@ figcaption{margin-top:10px;color:var(--green)}
 label,legend{display:block;color:var(--red);padding:16px 0 0}
 input,textarea{width:100%;min-height:46px;border:0;border-bottom:2px solid var(--red);border-radius:0;background:none;color:var(--green);font-family:VT323,ui-monospace,monospace;letter-spacing:0;font-size:18px;line-height:1.4;padding:8px 0}
 ::placeholder{color:#8f9a78;opacity:1}
+.when{position:relative}
+#when{cursor:pointer;padding-right:32px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23ea5a45' stroke-width='2'%3E%3Cpath d='M2 4h16v14H2zM2 8.5h16M6 1v5M14 1v5'/%3E%3C/svg%3E") no-repeat right 3px center}
+.cal{position:absolute;z-index:5;top:calc(100% + 8px);left:0;width:330px;padding:12px;background:#080808;border:2px solid var(--red);box-shadow:0 0 16px var(--dim),0 14px 40px #000}
+.cal[hidden]{display:none}@media(max-width:760px){.cal{width:100%}}
+.cal .hd{display:flex;align-items:center;justify-content:space-between}
+.cal .hd b{white-space:nowrap;font:400 14px var(--show);text-transform:uppercase;color:var(--green)}
+.cal button{min-height:38px;padding:0;border:0;background:none;color:var(--text);font:18px/1 VT323,monospace;text-shadow:inherit;cursor:pointer}
+.cal .hd button{width:44px;color:var(--red);font-size:26px}
+.cal .gr{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.cal .gr span{color:var(--blue);font-size:15px;padding:6px 0}
+.cal .gr button:hover:enabled{background:#ea5a4540}
+.cal button:disabled{color:#5d6156;cursor:default;text-shadow:none}
+.cal .now{box-shadow:inset 0 0 0 1px var(--blue)}
+.cal .gr button[aria-pressed=true]{background:var(--red);color:#000;text-shadow:none}
+.cal .ft{display:flex;justify-content:space-between;gap:8px;margin-top:8px;border-top:1px solid var(--dim);padding-top:6px}
+.cal .ft button{color:var(--blue);text-decoration:underline;text-underline-offset:.22em}
 input:focus,textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 1px 0 var(--blue)}
 textarea{display:block;resize:vertical}
 fieldset{border:0;margin:0;padding:0}
@@ -245,7 +261,7 @@ a:not(.film,.btn):hover,.film:hover h3{text-shadow:0 0 2px currentColor,0 0 8px 
 </div></section>
 <section class="page book" data-view="book" hidden><div class="in">
 <div><h2>Got a song coming out?</h2>
-<p>We book by email. Fill in the work order to get a quote, or write to us directly.</p><p><a class="addr" href="mailto:corporatefilms@gmail.com">corporatefilms@gmail.com</a></p></div>
+<p>We book by email. Fill in the work order to get a quote, or write to us directly.</p><p><a class="addr" href="mailto:corporatefilmz@gmail.com">corporatefilmz@gmail.com</a></p></div>
 <form class="order" id="order">
 <h3>Work order</h3>
 <div class="row">
@@ -254,16 +270,17 @@ a:not(.film,.btn):hover,.film:hover h3{text-shadow:0 0 2px currentColor,0 0 8px 
 </div>
 <fieldset><legend>What do you need shot?</legend><div class="pick" id="pick"></div></fieldset>
 <div class="row">
-<label for="when">When<input id="when" name="when" placeholder="A date or a rough month"></label>
+<div class="when"><label for="when">Shoot date<input id="when" name="when" placeholder="Pick a day" readonly role="combobox" aria-haspopup="dialog" aria-expanded="false" aria-controls="cal" autocomplete="off"></label>
+<div class="cal" id="cal" role="dialog" aria-label="Pick your shoot date" hidden></div></div>
 <label for="link">Link to the track<input id="link" name="link" inputmode="url"></label>
 </div>
 <label for="idea">The idea so far<textarea id="idea" name="idea" rows="3"></textarea></label>
-<div class="acts"><a class="btn" id="send" href="mailto:corporatefilms@gmail.com">Email for a quote</a><button class="btn line" id="copy">Copy message</button></div>
+<div class="acts"><a class="btn" id="send" href="mailto:corporatefilmz@gmail.com">Email for a quote</a><button class="btn line" id="copy">Copy message</button></div>
 <p id="say" role="status"></p>
 </form>
 </div></section>
 </main>
-<footer><span>© 2026 Corporate Films, Los Angeles</span><a href="mailto:corporatefilms@gmail.com">corporatefilms@gmail.com</a><a href="https://www.instagram.com/corporate.films/" target="_blank" rel="noopener">Instagram @corporate.films</a></footer>
+<footer><span>© 2026 Corporate Films, Los Angeles</span><a href="mailto:corporatefilmz@gmail.com">corporatefilmz@gmail.com</a><a href="https://www.instagram.com/corporate.films/" target="_blank" rel="noopener">Instagram @corporate.films</a></footer>
 
 <script>
 {
@@ -298,10 +315,10 @@ $('shorts').innerHTML=shorts.map(film).join('');
 $('reelgrid').innerHTML=reels.map(film).join('');
 $('pick').innerHTML=kinds.map((k,i)=>`<label><input type="radio" id="k${i}" name="kind" value="${k}"${i?'':' checked'}><span>${k}</span></label>`).join('');
 const f=$('order');
-const text=()=>{const d=Object.fromEntries(new FormData(f));return [`Hi Corporate Films, I'd like a quote for a shoot.`,`Artist: ${d.artist}`,`Type: ${d.kind}`,d.song&&`Project: ${d.song}`,d.when&&`When: ${d.when}`,d.link&&`Track: ${d.link}`,d.idea&&`Idea: ${d.idea}`].filter(Boolean).join('\n')};
+const text=()=>{const d=Object.fromEntries(new FormData(f));return [`Hi Corporate Films, I'd like a quote for a shoot.`,`Artist: ${d.artist}`,`Type: ${d.kind}`,d.song&&`Project: ${d.song}`,d.when&&`Shoot date: ${d.when}`,d.link&&`Track: ${d.link}`,d.idea&&`Idea: ${d.idea}`].filter(Boolean).join('\n')};
 f.addEventListener('submit',async e=>{e.preventDefault();const t=text();
-try{await navigator.clipboard.writeText(t);$('say').textContent='Copied. Paste it into an email to corporatefilms@gmail.com.'}
-catch{$('say').style.whiteSpace='pre-line';$('say').textContent='Copy this into an email to corporatefilms@gmail.com:\n\n'+t}});
+try{await navigator.clipboard.writeText(t);$('say').textContent='Copied. Paste it into an email to corporatefilmz@gmail.com.'}
+catch{$('say').style.whiteSpace='pre-line';$('say').textContent='Copy this into an email to corporatefilmz@gmail.com:\n\n'+t}});
 // Each menu item is its own view. About sits under the reel on the home view.
 const views=[...document.querySelectorAll('[data-view]')];
 const go=()=>{const h=location.hash.slice(1),v=views.some(e=>e.dataset.view===h)?h:'home';
@@ -310,6 +327,31 @@ document.querySelectorAll('.top nav a,.bk').forEach(a=>a.hash.slice(1)===(v==='h
 if(v==='home'&&h==='about')$('about').scrollIntoView();else scrollTo({top:0,behavior:'instant'})};
 if(/claude/.test(location.hostname)&&location.hash)location.hash='home';
 addEventListener('hashchange',go);go();
+
+// Shoot date calendar
+{const w=$('when'),c=$('cal'),now=new Date();now.setHours(0,0,0,0);
+let y=now.getFullYear(),m=now.getMonth(),sel=0;
+const month=()=>new Date(y,m,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+const day=t=>new Date(t).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+const draw=to=>{const first=y===now.getFullYear()&&m===now.getMonth(),n=new Date(y,m+1,0).getDate();let h='';
+for(let i=1;i<=n;i++){const t=+new Date(y,m,i);h+=`<button type="button" data-d="${i}" aria-label="${day(t)}" aria-pressed="${t===sel}"${t===+now?' class="now"':''}${t<+now?' disabled':''}${i===1?` style="grid-column:${new Date(t).getDay()+1}"`:''}>${i}</button>`}
+c.innerHTML=`<div class="hd"><button type="button" data-go="-1" aria-label="Previous month"${first?' disabled':''}>&lt;</button><b aria-live="polite">${month()}</b><button type="button" data-go="1" aria-label="Next month">&gt;</button></div><div class="gr">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<span aria-hidden="true">${x}</span>`).join('')}${h}</div><div class="ft"><button type="button" data-any>Any day this month</button><button type="button" data-clear>Clear</button></div>`;
+if(to)(c.querySelector(to)||c.querySelector('.gr button:enabled'))?.focus({preventScroll:true})};
+const open=()=>{if(!c.hidden)return;if(sel){const d=new Date(sel);y=d.getFullYear();m=d.getMonth()}c.hidden=false;w.setAttribute('aria-expanded','true');draw('[aria-pressed=true]');c.scrollIntoView({block:'nearest'})};
+const close=back=>{if(c.hidden)return;c.hidden=true;w.setAttribute('aria-expanded','false');if(back)w.focus({preventScroll:true})};
+const set=v=>{w.value=v;w.dispatchEvent(new Event('input',{bubbles:true}));close(1)};
+w.addEventListener('click',()=>c.hidden?open():close());
+w.addEventListener('keydown',e=>{if(['Enter',' ','ArrowDown'].includes(e.key)){e.preventDefault();open()}});
+c.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.go){const k=b.dataset.go,d=new Date(y,m+ +k,1);y=d.getFullYear();m=d.getMonth();draw(`[data-go="${k}"]:enabled`)}
+else if(b.dataset.d){sel=+new Date(y,m,b.dataset.d);set(day(sel))}
+else if('any' in b.dataset){sel=0;set(`Any day in ${month()}`)}
+else{sel=0;set('')}});
+c.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key],at=document.activeElement.dataset.d;
+if(e.key==='Escape'){e.preventDefault();close(1)}
+else if(k&&at){e.preventDefault();const d=new Date(y,m,+at+k);if(d<now)return;y=d.getFullYear();m=d.getMonth();draw(`[data-d="${d.getDate()}"]`)}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.when'))close()});
+document.addEventListener('focusin',e=>{if(!e.target.closest('.when'))close()})}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash===location.hash){e.preventDefault();go()}});
 
 // The reel. It plays from YouTube on the live site. For a video file instead, put it beside this page and name it here, such as 'reel.mp4'.
@@ -335,8 +377,8 @@ const a=document.createElement('script');a.src='https://www.youtube.com/iframe_a
 document.querySelectorAll('[data-empty]').forEach(e=>{const t=e.textContent;e.innerHTML=Array(+e.dataset.empty).fill(`<div class="box empty"><div class="pic">${t}</div><i></i><i></i><i></i></div>`).join('')});
 
 $('send').addEventListener('click',e=>{if(!f.reportValidity()){e.preventDefault();return}
-const d=new FormData(f);e.currentTarget.href='mailto:corporatefilms@gmail.com?subject='+encodeURIComponent(`Quote request: ${d.get('artist')}, ${d.get('kind')}`)+'&body='+encodeURIComponent(text());
-$('say').textContent='Opening your email app. If nothing happens, copy the message and send it to corporatefilms@gmail.com.'});
+const d=new FormData(f);e.currentTarget.href='mailto:corporatefilmz@gmail.com?subject='+encodeURIComponent(`Quote request: ${d.get('artist')}, ${d.get('kind')}`)+'&body='+encodeURIComponent(text());
+$('say').textContent='Opening your email app. If nothing happens, copy the message and send it to corporatefilmz@gmail.com.'});
 const hot=window.claude?.hot;
 f.addEventListener('input',()=>hot?.snapshot?.(()=>Object.fromEntries(new FormData(f))));
 hot?.ready?.(d=>{for(const k in d||{})if(f.elements[k])f.elements[k].value=d[k]});
