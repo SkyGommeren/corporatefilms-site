@@ -205,7 +205,8 @@ footer a{padding:6px 0}
 .pic .co+*{z-index:1}
 @media all{/* no hover check: some touchscreen laptops claim to have no mouse */
 .film:hover .pic,.pic:has(.co):hover{z-index:10}
-.film:hover .co,.pic:hover .co{opacity:1;animation:tubelow .39s linear}
+/* only clickable stills flicker; the others just fade to color */
+.film:hover .co,.pic:hover .co{opacity:1}.film:hover .co{animation:tubelow .39s linear}
 .film:hover .pic::before,.pic:has(.co):hover::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(#0000,#00000011 2px,#0000 4px)}
 .film .pic::after{z-index:2}
 a:not(.film):hover,.btn:hover,.pick label:hover span{animation:tube .39s linear}
@@ -213,7 +214,7 @@ a:not(.film):hover,.btn:hover,.pick label:hover span{animation:tube .39s linear}
 .top nav a:hover,.bk:hover{animation:faulty .774s linear}
 .top nav a:hover::after{transform:none}
 .bk:hover{color:#ff8069;border-color:#ff8069;box-shadow:0 0 6px #ff6a50,0 0 30px #ff4a30b0}.bk[aria-current]:hover{color:#000;text-shadow:none;background:#ff8069}
-.about .pic:hover img,.film:hover img{animation:lamp .39s linear forwards}
+.film:hover img{animation:lamp .39s linear forwards}
 a:not(.film,.btn):hover,.film:hover h3{text-shadow:0 0 2px currentColor,0 0 8px currentColor,0 0 24px currentColor}
 .film:hover{--c:#ff8069}
 .top nav a:hover,.btn.line:hover,.pick label:hover input:not(:checked)+span{color:#ff8069}
