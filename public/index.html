@@ -23,7 +23,7 @@
 :root{--show:"Corporate Display",Orbitron,"Arial Black",sans-serif;--bg:#030303;--red:#ea5a45;--green:#dcf2a0;--blue:#93b4ff;--text:#dbe3cb;--dim:#f0523c73}
 *{box-sizing:border-box;min-width:0}
 /* home page below the reel stays black until you scroll to it (see "Loading in" in the script) */
-body:not(.inner) .wait{opacity:0!important}
+body:not(.inner) .wait,html.boot .top>*{opacity:0!important}
 body:not(.inner) .band.dark,body:not(.inner) footer.dark{border-color:#0000;box-shadow:none}
 .band,footer{transition:border-color .6s}
 .pic canvas.load{position:absolute;inset:0;z-index:3;width:100%;height:100%;image-rendering:pixelated;filter:blur(.35px);pointer-events:none}
@@ -56,7 +56,7 @@ h1,h2,.name{text-shadow:0 0 1px color-mix(in srgb,currentColor 50%,transparent),
 .order{box-shadow:0 0 12px #dcf2a033,inset 0 0 12px #dcf2a022}
 .box .pic,.box::before,.room .pic,.team .pic,.btn,.pick span{box-shadow:0 0 3px var(--dim),0 0 16px var(--dim)}
 .top nav a,label,legend,.btn.line,.film .pic::after{text-shadow:0 0 1px #ff4a3080,0 0 7px #ff4a30b0,0 0 20px #ff3a2080}
-.band,.serv li,.who>div{box-shadow:0 0 14px -1px var(--dim)}
+.band,.serv li{box-shadow:0 0 14px -1px var(--dim)}
 body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:repeating-linear-gradient(#0000,#00000026 2px,#0000 4px)}
 
 /* 90s tube: the beam can't hold a hard edge, so type and lines smear sideways and go slightly out of focus */
@@ -154,8 +154,11 @@ figcaption{margin-top:10px;color:var(--green)}
 /* Team */
 .team .in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px clamp(28px,5vw,80px);align-items:center}
 .team .pic{aspect-ratio:1.5;border:2px solid var(--red)}
-.who{margin-top:28px;border-top:2px solid var(--red)}
-.who>div{padding:14px 0;border-bottom:2px solid var(--red)}
+.who{position:relative;margin-top:28px;padding-top:2px}
+/* the glow belongs to the bars, not the rows */
+.who::before,.who>div::after{content:"";position:absolute;left:0;right:0;height:2px;background:var(--red);box-shadow:0 0 4px var(--dim),0 0 14px var(--dim)}
+.who::before{top:0}.who>div::after{bottom:0}
+.who>div{position:relative;padding:14px 0 16px}
 .who a{display:inline-block;padding:4px 0 0;margin-right:18px}
 @media(max-width:760px){.team .in{grid-template-columns:minmax(0,1fr)}}
 
@@ -239,6 +242,8 @@ a:not(.film,.btn):hover,.film:hover h3{text-shadow:0 0 2px currentColor,0 0 8px 
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>/* opening on the home page: hold the top bar back until its glitch-in */
+if(/^#?(home|about)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const h=document.documentElement;h.classList.add('boot');setTimeout(()=>h.classList.remove('boot'),6000)}</script>
 </head>
 <body>
 
@@ -427,11 +432,11 @@ const B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
 const NS='http://www.w3.org/2000/svg',defs=document.createElementNS(NS,'svg');defs.setAttribute('aria-hidden','true');defs.style.cssText='position:absolute;width:0;height:0';document.body.append(defs);
 let n=0;
 // runs draw(0 to 1) at 24 frames a second, then done()
-const play=(draw,done)=>{let t0=0,last=-1;const f=t=>{t0||=t;const p=(t-t0)/LOAD;if(p>=1)return done();const k=Math.floor((t-t0)*FPS/1000);if(k!==last){last=k;draw(p,k)}requestAnimationFrame(f)};requestAnimationFrame(f)};
+const play=(draw,done,LEN=LOAD)=>{let t0=0,last=-1;const f=t=>{t0||=t;const p=(t-t0)/LEN;if(p>=1)return done();const k=Math.floor((t-t0)*FPS/1000);if(k!==last){last=k;draw(p,k)}requestAnimationFrame(f)};requestAnimationFrame(f)};
 
-const glitch=(el,parts)=>{const id='tear'+n++,f=document.createElementNS(NS,'filter');
-for(const[k,v]of Object.entries({id,x:'-12%',y:'-6%',width:'124%',height:'112%','color-interpolation-filters':'sRGB'}))f.setAttribute(k,v);
-f.innerHTML=`<feTurbulence type="fractalNoise" baseFrequency="0.0001 0.045" numOctaves="2" seed="1"/><feComponentTransfer result="n"><feFuncR type="discrete" tableValues="0 .12 .3 .5 .5 .5 .7 .88 1"/></feComponentTransfer>
+const glitch=(el,parts,len,freq=.045)=>{const id='tear'+n++,pad=Math.max(6,3600/(el.offsetHeight||100)),f=document.createElementNS(NS,'filter');
+for(const[k,v]of Object.entries({id,x:'-12%',y:-pad+'%',width:'124%',height:100+2*pad+'%','color-interpolation-filters':'sRGB'}))f.setAttribute(k,v);
+f.innerHTML=`<feTurbulence type="fractalNoise" baseFrequency="0.0001 ${freq}" numOctaves="2" seed="1"/><feComponentTransfer result="n"><feFuncR type="discrete" tableValues="0 .12 .3 .5 .5 .5 .7 .88 1"/></feComponentTransfer>
 <feDisplacementMap in="SourceGraphic" in2="n" xChannelSelector="R" yChannelSelector="A" scale="0" result="a"/><feColorMatrix in="a" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="red"/>
 <feOffset in="a" dx="0" result="b"/><feColorMatrix in="b" values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cyan"/><feBlend in="red" in2="cyan" mode="screen"/>`;
 // keep the tear sideways only: the map's alpha is always 1, so cancel its vertical pull
@@ -444,7 +449,7 @@ play((p,k)=>{
 const left=(1-p)**1.6,burst=p<.22||Math.random()<.2+.55*left,amp=burst?150*left+6:0;
 turb.setAttribute('seed',1+(k*7)%97);map.setAttribute('scale',(amp*(.5+Math.random())).toFixed(1));off.setAttribute('dx',(burst?(Math.random()-.5)*18*left:0).toFixed(1));
 parts.forEach((e,i)=>{const q=(p-.5*i/parts.length)/.22;e.style.opacity=q<=0?0:q>=1?1:Math.random()<.25+.75*q?1:.12})},
-()=>{el.style.filter='';parts.forEach(e=>e.style.opacity='');f.remove()})};
+()=>{el.style.filter='';parts.forEach(e=>e.style.opacity='');f.remove()},len)};
 
 const load=pic=>{const img=pic.querySelector('img');img.loading='eager';const go=()=>{
 const W=Math.max(40,Math.round(pic.clientWidth/2)),H=Math.max(40,Math.round(pic.clientHeight/2)),c=document.createElement('canvas');c.className='load';c.width=W;c.height=H;
@@ -467,6 +472,12 @@ x.putImageData(out,0,0)};
 try{frame(0)}catch{pic.classList.remove('wait');return}
 pic.append(c);pic.classList.remove('wait');play(frame,()=>c.remove())};
 img.complete&&img.naturalWidth?go():(img.addEventListener('load',go,{once:true}),img.addEventListener('error',()=>pic.classList.remove('wait'),{once:true}))};
+
+// opening: logo at 2 s, menu at 3 s, Book and Instagram at 5 s
+const boot=document.documentElement.classList;
+if(boot.contains('boot')){[['.name',2000],['.top nav',3000],['.icons',5000]].forEach(([sel,at])=>{const e=document.querySelector(sel);e.classList.add('wait');
+const go=()=>{if(!e.classList.contains('wait'))return;glitch(e,sel==='.name'?[e]:[...e.children],1500,.11)};
+e.addEventListener('focusin',go);e.addEventListener('focus',go);setTimeout(go,Math.max(0,at-performance.now()))});boot.remove('boot')}
 
 const home=document.querySelector('[data-view=home]'),foot=document.querySelector('footer'),q=e=>[...e.querySelectorAll(':scope>*')];
 const say=home.querySelector('.say'),stats=home.querySelector('.stats'),crew=home.querySelector('.team .in>div:last-child');
