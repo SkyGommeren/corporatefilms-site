@@ -22,6 +22,10 @@
 @font-face{font-family:"Corporate Display";src:url(slant.woff2) format("woff2");font-display:swap}
 :root{--show:"Corporate Display",Orbitron,"Arial Black",sans-serif;--bg:#030303;--red:#ea5a45;--green:#dcf2a0;--blue:#93b4ff;--text:#dbe3cb;--dim:#f0523c73}
 *{box-sizing:border-box;min-width:0}
+/* no text cursor when clicking around the page, only in the boxes people type in */
+html{caret-color:transparent}input:not([readonly]),textarea{caret-color:var(--green)}
+.top,.top *,h1,h2,h3,.btn,label,legend,.film,.box,.pic,.stat,.cal,figcaption{-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
 html{scroll-behavior:smooth;scroll-padding-top:16px;background:var(--bg)}
 body{margin:0;font-variant-ligatures:none;color-scheme:dark;background:var(--bg);color:var(--text);font:400 17px/1.5 VT323,ui-monospace,Menlo,Consolas,monospace;overflow-x:clip}
 img{display:block;width:100%;height:100%;object-fit:cover;background:#111}
