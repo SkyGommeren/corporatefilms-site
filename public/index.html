@@ -200,7 +200,7 @@ footer a{padding:6px 0}
 @keyframes tube{0%{opacity:.1}18%{opacity:.68}30%{opacity:.3}50%{opacity:.96}64%{opacity:.72}100%{opacity:1}}
 /* a tube that struggles to start, then buzzes with the odd dropout */
 @keyframes faulty{0%{opacity:0.56}7%{opacity:0.925}10%{opacity:0.59}27%{opacity:0.57}30%{opacity:1}35%{opacity:0.675}39%{opacity:0.95}44%{opacity:0.6}62%{opacity:0.64}65%{opacity:1}72%{opacity:0.85}78%,100%{opacity:1}}
-@keyframes buzz{0%,54%{opacity:1}56%{opacity:0.725}58%{opacity:0.975}60%{opacity:0.8}63%,86%{opacity:1}88%{opacity:0.875}90%,100%{opacity:1}}
+@keyframes buzz{0%,54%{opacity:1}55.5%{opacity:0.725}57%{opacity:0.975}58.5%{opacity:0.8}60.75%,86%{opacity:1}87.5%{opacity:0.875}89%,100%{opacity:1}}
 @keyframes lamp{0%{filter:brightness(.72)}18%{filter:brightness(1.02)}30%{filter:brightness(.8)}50%{filter:brightness(1.1)}64%{filter:brightness(.95)}100%{filter:brightness(1.06)}}
 /* Pointing at a still: color flickers on, with the lines and grain at half strength */
 .pic{position:relative}
@@ -208,15 +208,15 @@ footer a{padding:6px 0}
 .pic .co+*{z-index:1}
 @media all{/* no hover check: some touchscreen laptops claim to have no mouse */
 .film:hover .pic,.pic:has(.co):hover{z-index:10}
-.film:hover .co,.pic:hover .co{opacity:1;animation:tubelow .58s linear}
+.film:hover .co,.pic:hover .co{opacity:1;animation:tubelow .435s linear}
 .film:hover .pic::before,.pic:has(.co):hover::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(#0000,#00000011 2px,#0000 4px)}
 .film .pic::after{z-index:2}
-a:not(.film):hover,.btn:hover,.pick label:hover span{animation:tube .58s linear}
-.film:hover h3,.film:hover .box::before,.film:hover .box i,.film:hover .pic::after{animation:tubelow .58s linear}
-.top nav a:hover,.bk:hover{animation:faulty 1.15s linear,buzz 3.4s linear 1.15s infinite}
+a:not(.film):hover,.btn:hover,.pick label:hover span{animation:tube .435s linear}
+.film:hover h3,.film:hover .box::before,.film:hover .box i,.film:hover .pic::after{animation:tubelow .435s linear}
+.top nav a:hover,.bk:hover{animation:faulty .86s linear,buzz 3.4s linear .86s infinite}
 .top nav a:hover::after{transform:none}
 .bk:hover{color:#ff8069;border-color:#ff8069;box-shadow:0 0 6px #ff6a50,0 0 30px #ff4a30b0}.bk[aria-current]:hover{color:#000;text-shadow:none;background:#ff8069}
-.film:hover img{animation:lamp .58s linear forwards}
+.film:hover img{animation:lamp .435s linear forwards}
 a:not(.film,.btn):hover,.film:hover h3{text-shadow:0 0 2px currentColor,0 0 8px currentColor,0 0 24px currentColor}
 .film:hover{--c:#ff8069}
 .top nav a:hover,.btn.line:hover,.pick label:hover input:not(:checked)+span{color:#ff8069}
@@ -258,9 +258,9 @@ a:not(.film,.btn):hover,.film:hover h3{text-shadow:0 0 2px currentColor,0 0 8px 
 <div><h3>Riley O’Doherty</h3><p>Director / Producer</p><a href="https://www.instagram.com/r_odoc/" target="_blank" rel="noopener">@r_odoc</a></div>
 <div><h3>Sky Gommeren</h3><p>Director of Photography / Marketing</p><a href="https://skygommeren.com/">skygommeren.com</a></div>
 <div><h3>Brandon Vancour</h3><p>Camera Operator</p></div>
+<div><h3>Aimar Portillo</h3><p>Camera Operator / BTS Videographer</p></div>
 <div><h3>Ronin Sides</h3><p>Gaffer / Special Effects Supervisor</p></div>
 <div><h3>Kairo Ringia</h3><p>Editor / Visual Effects</p></div>
-<div><h3>Aimar Portillo</h3><p>Camera Operator / BTS Videographer</p></div>
 </div></div>
 </div></section>
 
