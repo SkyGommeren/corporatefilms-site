@@ -48,7 +48,15 @@ h1,h2,.name{text-shadow:.7px 0 1.5px currentColor,-.7px 0 1.5px currentColor,0 0
 .box .pic,.box::before,.room .pic,.team .pic,.btn,.pick span{box-shadow:0 0 3px var(--dim),0 0 16px var(--dim)}
 .top nav a,label,legend,.btn.line,.film .pic::after{text-shadow:0 0 2px currentColor,0 0 7px #ff4a30b0,0 0 20px #ff3a2080}
 .band,.serv li,.who>div{box-shadow:0 0 14px -1px var(--dim)}
-body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0000002b 2px 4px)}
+body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:repeating-linear-gradient(#0000,#00000021 2px,#0000 4px)}
+
+/* 90s tube: the beam can't hold a hard edge, so type and lines smear sideways and go slightly out of focus */
+p,li,.stat span,.by,.addr,footer a,footer span,input,textarea,.cal button,.cal .gr span{text-shadow:0 0 1px color-mix(in srgb,currentColor 70%,transparent),0 0 9px color-mix(in srgb,currentColor 45%,transparent)}
+.name,.top nav a,.bk,h2,h3,.say>p,.film p,.room p,.who p,.who a,.serv li,.book p,label,legend,figcaption,.stat b,.stat span,.btn,.pick span,footer span,footer a,.cal,.film .pic::after{filter:blur(.62px)}
+h2,.name,.stat b{filter:blur(.95px)}
+.film p a,.who p a,.book p a,label .pick span,.pick label{filter:none}
+.box::before{filter:blur(.7px) brightness(1.15)}.box i{filter:blur(1px)}
+.ic svg{filter:blur(.6px)}
 
 /* Header: logo top left with the menu under it, Book and Instagram on the right */
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px 24px;padding:22px max(4vw,18px) 10px}
@@ -103,8 +111,8 @@ body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;back
 .film{display:block;text-decoration:none;color:var(--text);--c:var(--red)}
 .box{position:relative}
 .box::before{content:"";position:absolute;inset:0;translate:18px -18px;border:2px solid var(--c)}
-.box i{position:absolute;width:3px;height:3px;color:var(--c);background:currentColor;box-shadow:3px -3px,6px -6px,9px -9px,12px -12px,15px -15px}
-/* stepped corners, as a low resolution monitor would draw them */
+.box i{position:absolute;width:3px;height:3px;color:var(--c);background:currentColor;box-shadow:0 0 0 .5px,1.5px -1.5px 0 .5px,3px -3px 0 .5px,4.5px -4.5px 0 .5px,6px -6px 0 .5px,7.5px -7.5px 0 .5px,9px -9px 0 .5px,10.5px -10.5px 0 .5px,12px -12px 0 .5px,13.5px -13.5px 0 .5px,15px -15px 0 .5px}
+/* stepped corners, fine enough that the tube blur turns them into a soft diagonal */
 .box i:nth-of-type(1){left:0;top:-3px}.box i:nth-of-type(2){left:100%;top:-3px}.box i:nth-of-type(3){left:100%;top:calc(100% - 3px)}
 .box .pic{position:relative;border:2px solid var(--c);overflow:hidden}
 .f12 img{object-position:50% 62%}
@@ -187,21 +195,24 @@ footer a{padding:6px 0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* Pointing at anything clickable: it stutters on like a fluorescent tube, then stays lit with a glow */
+/* half as deep, for the thumbnails */
+@keyframes tubelow{0%{opacity:.55}18%{opacity:.84}30%{opacity:.65}50%{opacity:.98}64%{opacity:.86}100%{opacity:1}}
 @keyframes tube{0%{opacity:.1}18%{opacity:.68}30%{opacity:.3}50%{opacity:.96}64%{opacity:.72}100%{opacity:1}}
 /* a tube that struggles to start, then buzzes with the odd dropout */
 @keyframes faulty{0%{opacity:.12}7%{opacity:.85}10%{opacity:.18}27%{opacity:.14}30%{opacity:1}35%{opacity:.35}39%{opacity:.9}44%{opacity:.2}62%{opacity:.28}65%{opacity:1}72%{opacity:.7}78%,100%{opacity:1}}
 @keyframes buzz{0%,54%{opacity:1}56%{opacity:.45}58%{opacity:.95}60%{opacity:.6}63%,86%{opacity:1}88%{opacity:.75}90%,100%{opacity:1}}
-@keyframes lamp{0%{filter:brightness(.45)}18%{filter:brightness(1.05)}30%{filter:brightness(.6)}50%{filter:brightness(1.2)}64%{filter:brightness(.9)}100%{filter:brightness(1.12)}}
+@keyframes lamp{0%{filter:brightness(.72)}18%{filter:brightness(1.02)}30%{filter:brightness(.8)}50%{filter:brightness(1.1)}64%{filter:brightness(.95)}100%{filter:brightness(1.06)}}
 /* Pointing at a still: color flickers on, with the lines and grain at half strength */
 .pic{position:relative}
 .pic .co{position:absolute;inset:0;opacity:0;transition:opacity .3s}
 .pic .co+*{z-index:1}
 @media all{/* no hover check: some touchscreen laptops claim to have no mouse */
 .film:hover .pic,.pic:has(.co):hover{z-index:10}
-.film:hover .co,.pic:hover .co{opacity:1;animation:tube .58s linear}
-.film:hover .pic::before,.pic:has(.co):hover::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#00000016 2px 4px)}
+.film:hover .co,.pic:hover .co{opacity:1;animation:tubelow .58s linear}
+.film:hover .pic::before,.pic:has(.co):hover::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(#0000,#00000011 2px,#0000 4px)}
 .film .pic::after{z-index:2}
-a:not(.film):hover,.btn:hover,.pick label:hover span,.film:hover h3,.film:hover .box::before,.film:hover .box i,.film:hover .pic::after{animation:tube .58s linear}
+a:not(.film):hover,.btn:hover,.pick label:hover span{animation:tube .58s linear}
+.film:hover h3,.film:hover .box::before,.film:hover .box i,.film:hover .pic::after{animation:tubelow .58s linear}
 .top nav a:hover,.bk:hover{animation:faulty 1.15s linear,buzz 3.4s linear 1.15s infinite}
 .top nav a:hover::after{transform:none}
 .bk:hover{color:#ff8069;border-color:#ff8069;box-shadow:0 0 6px #ff6a50,0 0 30px #ff4a30b0}.bk[aria-current]:hover{color:#000;text-shadow:none;background:#ff8069}
