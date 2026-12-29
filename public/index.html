@@ -64,7 +64,7 @@ h2,.name,.stat b{filter:blur(.15px)}
 .top nav{grid-column:1/-1;margin-top:-6px;display:flex;flex-wrap:wrap;gap:0 24px}
 .top nav a{position:relative;color:var(--red);padding:10px 0 9px;font-size:13px;line-height:1;text-decoration:none}
 /* underline draws in from the left; the page you're on keeps it */
-.top nav a::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:2px;background:currentColor;box-shadow:0 0 7px #ff4a30;transform:scaleX(0);transform-origin:0 50%;transition:transform .4s cubic-bezier(.3,.7,.2,1)}
+.top nav a::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:2px;background:currentColor;box-shadow:0 0 7px #ff4a30;transform:scaleX(0);transform-origin:0 50%;transition:transform .4167s steps(5,start)}/* 5 frames at 12 fps */
 .top nav a[aria-current]::after{transform:none}
 .name{justify-self:start;transform-origin:0 0;transform:translate(-2.1px,-1.2px);color:var(--green);font-size:33.14px;line-height:1;text-decoration:none}
 .name br{display:none}
