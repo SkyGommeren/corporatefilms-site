@@ -134,10 +134,12 @@ html.lite{overflow-x:clip}html.lite body{position:relative}
 [hidden]{display:none!important}
 .under{display:none}
 @media(max-width:760px){body:not(.inner) header .bk,body:not(.inner) header nav{display:none}
-.top.under{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:28px;min-height:calc(100svh - 32px - 2*var(--lg) - 56.25vw);padding-top:16px;padding-bottom:24px}.under .bk{height:78px;justify-content:center;font-size:34px;padding:2px 0 0;border-width:3px;box-shadow:0 0 5px var(--dim),0 0 22px var(--dim)}.under .bk::before{content:none}}
+.top.under{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:22px;min-height:calc(100svh - 32px - 2*var(--lg) - var(--rh));padding-top:12px;padding-bottom:18px}.under .bk{height:78px;justify-content:center;font-size:34px;padding:2px 0 0;border-width:3px;box-shadow:0 0 5px var(--dim),0 0 22px var(--dim)}.under .bk::before{content:none}}
 @media(max-width:760px){.top{row-gap:1px}.top nav{margin-top:-5px}.name{font-size:min(22px,5.6vw);transform:translate(-.4px,.5px)}.name br{display:inline}.top nav{justify-content:space-between;gap:0}.top nav a{font-size:clamp(9.5px,2.85vw,13px);padding:14px 0 11px}
-@media(max-width:760px){.top.under nav{margin:0;display:grid;grid-template-columns:auto;justify-content:start;gap:0}.top.under nav a{justify-self:start;font-size:min(6.2vw,34px);padding:12px 0 11px}.top.under nav a::after{bottom:5px}
-body{--lg:min(64px,calc((100vw - 48px - max(8vw,36px))/8.7))}body:not(.inner) .name{font-size:var(--lg);white-space:nowrap}body:not(.inner) header.top{column-gap:12px}}
+@media(max-width:760px){.top.under nav{margin:0;display:grid;grid-template-columns:auto;justify-content:start;gap:0}.top.under nav a{justify-self:start;font-size:min(6.2vw,34px);padding:10px 0 9px}.top.under nav a::after{bottom:5px}
+body{--lg:min(64px,calc((100vw - 48px - max(8vw,36px))/8.7));
+/* the video gets whatever height the logo, menu and Book leave on the first screen */
+--rh:clamp(56.25vw,calc(100svh - 238px - 2*var(--lg) - 24.8vw),110vw)}body .reel{aspect-ratio:auto;height:var(--rh)}body:not(.inner) .name{font-size:var(--lg);white-space:nowrap}body:not(.inner) header.top{column-gap:12px}}
 .about .in{grid-template-columns:minmax(0,1fr)}.about .stats{grid-template-columns:minmax(0,1fr)}}
 
 /* Films, each drawn as a wireframe box */
@@ -525,7 +527,7 @@ const bay=new Float32Array(n);for(let q=0;q<n;q++)bay[q]=B[((q/W|0)&3)*4+(q%W&3)
 const ease=v=>v*v*(3-2*v);let lo=-1,hi=0;
 const frame=whole=>{const ms=whole*total,p=ms<pause?part*ms/pause:part+(1-part)*(ms-pause)/clear;if(ms>=pause)release();const src=reel.readyState>=2?reel:img,at=clamp(p/.85)*(steps.length-1),j=Math.min(steps.length-2,at|0),f=at-j;
 // shrink the current picture in halves to the two nearest blur levels, then blend them
-const put=(k,al)=>{let from=src;for(let m=steps.length-2;m>=k;m--){const[e,g]=small[m];g.drawImage(from,0,0,e.width,e.height);from=e}
+const put=(k,al)=>{let from=src;const sw=src.videoWidth||src.naturalWidth,sh=src.videoHeight||src.naturalHeight,q=Math.min(sw/W,sh/H);for(let m=steps.length-2;m>=k;m--){const[e,g]=small[m];from===src?g.drawImage(src,(sw-W*q)/2,(sh-H*q)/2,W*q,H*q,0,0,e.width,e.height):g.drawImage(from,0,0,e.width,e.height);from=e}
 for(let m=k+1;m<Math.min(k+3,steps.length-1);m++){const[e,g]=small[m];g.drawImage(from,0,0,e.width,e.height);from=e}
 w.globalAlpha=al;w.drawImage(from,0,0,W,H)};
 put(j,1);put(j+1,f);
