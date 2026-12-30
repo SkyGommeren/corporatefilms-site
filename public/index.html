@@ -69,6 +69,20 @@ h2,.name,.stat b{filter:blur(.15px)}
 
 .ic svg{filter:blur(.12px)}
 
+/* Scroll bar: a glowing red tube on black. The glow is painted inside the thumb because browsers clip shadows there */
+@supports not selector(::-webkit-scrollbar){html{scrollbar-color:var(--red) #000}}
+::-webkit-scrollbar{width:18px;height:18px;background:#000}
+::-webkit-scrollbar-track{background:linear-gradient(#ff4a3030,#ff4a3030) center/2px 100% no-repeat #000}
+::-webkit-scrollbar-thumb{--g:#ff4a3085;min-height:70px;background:
+repeating-linear-gradient(#0000 0 2px,#0004 2px 3px),
+linear-gradient(var(--red),var(--red)) center/6px calc(100% - 20px) no-repeat,
+linear-gradient(90deg,#0000,var(--g) 38% 62%,#0000) center/100% calc(100% - 20px) no-repeat,
+radial-gradient(9px 10px at 50% 100%,var(--g) 24%,#0000) top/100% 10px no-repeat,
+radial-gradient(9px 10px at 50% 0,var(--g) 24%,#0000) bottom/100% 10px no-repeat}
+::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{--g:#ff4a30d0}
+::-webkit-scrollbar-corner{background:#000}
+::-webkit-scrollbar-button{display:none}
+
 /* Header: logo top left with the menu under it, Book and Instagram on the right */
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:1px 24px;padding:22px max(4vw,18px) 10px}
 .top nav{grid-column:1/-1;margin-top:-6px;display:flex;flex-wrap:wrap;gap:0 24px}
