@@ -82,7 +82,7 @@ radial-gradient(9px 10px at 50% 0,var(--g) 24%,#0000) bottom/100% 10px no-repeat
 ::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{--g:#ff4a30d0}
 ::-webkit-scrollbar-corner{background:#000}
 ::-webkit-scrollbar-button{display:none}
-main,footer{overflow-x:clip}
+html.lite{overflow-x:clip}html.lite body{position:relative}
 /* Phones ignore the styles above, so the page draws its own bar there (see script) */
 .own-bar{scrollbar-width:none}.own-bar::-webkit-scrollbar{display:none}
 .bar{display:none;position:fixed;z-index:60;top:0;right:0;width:12px;height:100%;pointer-events:none;background:linear-gradient(#ff4a3030,#ff4a3030) 5px 0/2px 100% no-repeat}
