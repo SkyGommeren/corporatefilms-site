@@ -485,7 +485,7 @@ if(boot.contains('boot')){box.classList.add('wait');load(box);
 
 const home=document.querySelector('[data-view=home]'),foot=document.querySelector('footer'),q=e=>[...e.querySelectorAll(':scope>*')];
 const say=home.querySelector('.say'),stats=home.querySelector('.stats'),crew=home.querySelector('.team .in>div:last-child');
-const jobs=new Map([[say,()=>glitch(say,q(say))],[stats,()=>glitch(stats,q(stats))],[crew,()=>glitch(crew,[crew.querySelector('h2'),...q(crew.querySelector('.who'))])],[foot,()=>glitch(foot,q(foot))]]);
+const jobs=new Map([[say,()=>glitch(say,q(say),2100)],[stats,()=>glitch(stats,q(stats))],[crew,()=>glitch(crew,[crew.querySelector('h2'),...q(crew.querySelector('.who'))])],[foot,()=>glitch(foot,q(foot))]]);
 home.querySelectorAll('.pic').forEach(e=>jobs.set(e,()=>load(e)));
 const start=e=>{const j=jobs.get(e);if(!j||document.body.classList.contains('inner'))return;jobs.delete(e);seen.unobserve(e);(e.closest('.band')||e).classList.remove('dark');j()};
 const seen=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&start(e.target)),{rootMargin:'0px 0px -18% 0px'});
