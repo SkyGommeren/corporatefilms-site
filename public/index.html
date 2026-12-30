@@ -613,7 +613,11 @@ if(boot.contains('boot')){box.classList.add('wait');loadLive(3000);
 const home=document.querySelector('[data-view=home]'),foot=document.querySelector('footer'),q=e=>[...e.querySelectorAll(':scope>*')];
 const say=home.querySelector('.say'),stats=home.querySelector('.stats'),crew=home.querySelector('.team .in>div:last-child');
 const jobs=new Map([[say,()=>glitch(say,q(say),2100)],[stats,()=>glitch(stats,q(stats))],[crew,()=>glitch(crew,[crew.querySelector('h2'),...q(crew.querySelector('.who'))])],[foot,()=>glitch(foot,q(foot))]]);
-home.querySelectorAll('.pic').forEach(e=>jobs.set(e,()=>load(e,e.closest('.about')?3150:2100)));
+// name labels: hidden until their photo has cleared, then they build up dot by dot through 16 masks
+const masks=[];const label=t=>{if(!masks.length)for(let k=1;k<16;k++){const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');for(let q=0;q<16;q++)if(B[q]*16<k)x.fillRect(q%4*2,(q>>2)*2,2,2);masks.push('url('+c.toDataURL()+')')}
+const put=m=>{t.style.webkitMaskImage=t.style.maskImage=m};t.style.webkitMaskSize=t.style.maskSize='8px 8px';put(masks[0]);t.style.visibility='';
+play(p=>put(masks[Math.min(14,p*15|0)]),()=>['mask-image','-webkit-mask-image','mask-size','-webkit-mask-size'].forEach(k=>t.style.removeProperty(k)),1100,24)};
+home.querySelectorAll('.pic').forEach(e=>{const t=e.querySelector('.tag');if(t)t.style.visibility='hidden';jobs.set(e,()=>{load(e,e.closest('.about')?3150:2100);if(t)setTimeout(()=>label(t),2000)})});
 const start=e=>{const j=jobs.get(e);if(!j||document.body.classList.contains('inner'))return;jobs.delete(e);seen.unobserve(e);end.unobserve(e);(e.closest('.band')||e).classList.remove('dark');j()};
 // nothing below the reel starts until the visitor actually scrolls, even if it is already on screen
 const inView=new Set;let moved=false;
