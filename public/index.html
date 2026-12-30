@@ -487,9 +487,9 @@ box.append(c);box.classList.remove('wait');play(frame,()=>{release();c.remove()}
 reel.readyState>=2||img.complete&&img.naturalWidth?begin():(img.addEventListener('load',begin,{once:true}),img.addEventListener('error',()=>{box.classList.remove('wait');release()},{once:true}))};
 
 // opening: everything starts tearing at once; the logo settles at 1 s, the menu at 2 s, Book and Instagram at 3 s.
-// behind them the reel holds in blurry dots for 4 s, then plays and clears over 2 s
+// behind them the reel holds in blurry dots for 2 s, then plays and clears over 2 s
 const boot=document.documentElement.classList;
-if(boot.contains('boot')){box.classList.add('wait');loadLive(4000,2000);
+if(boot.contains('boot')){box.classList.add('wait');loadLive(2000,2000);
 [['.name',1000],['.top nav',2000],['.icons',3000]].forEach(([sel,len])=>{const e=document.querySelector(sel);glitch(e,sel==='.name'?[e]:[...e.children],len,.11,0)});boot.remove('boot')}
 
 const home=document.querySelector('[data-view=home]'),foot=document.querySelector('footer'),q=e=>[...e.querySelectorAll(':scope>*')];
