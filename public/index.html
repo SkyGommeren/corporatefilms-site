@@ -452,7 +452,7 @@ turb.setAttribute('seed',1+(k*7)%97);map.setAttribute('scale',(amp*(.5+Math.rand
 parts.forEach((e,i)=>{const q=(p-stagger*i/parts.length)/.22;e.style.opacity=q<=0?0:q>=1?1:Math.random()<.25+.75*q?1:.12})},
 ()=>{el.style.filter='';parts.forEach(e=>e.style.opacity='');f.remove()},len)};
 
-const load=pic=>{const img=pic.querySelector('img');img.loading='eager';const go=()=>{
+const load=(pic,len=2100)=>{const img=pic.querySelector('img');img.loading='eager';const go=()=>{
 const px=pic.clientWidth>1500?3:2,W=Math.max(40,Math.round(pic.clientWidth/px)),H=Math.max(40,Math.round(pic.clientHeight/px)),c=document.createElement('canvas');c.className='load';c.width=W;c.height=H;
 const x=c.getContext('2d'),iw=img.naturalWidth,ih=img.naturalHeight,sc=Math.max(W/iw,H/ih),pos=getComputedStyle(img).objectPosition.split(' ').map(v=>parseFloat(v)/100);
 const sw=W/sc,sh=H/sc,sx=(iw-sw)*(pos[0]??.5),sy=(ih-sh)*(pos[1]??.5),out=x.createImageData(W,H),o=out.data,n=W*H;
@@ -474,7 +474,7 @@ for(let q=0,i=0;q<n;q++,i+=4){const v=va[q]*g+vb[q]*f;const e=v>bay[q]?1+up*(1-v
 o[i]=(d[i]*g+D[i]*f)*e;o[i+1]=(d[i+1]*g+D[i+1]*f)*e;o[i+2]=(d[i+2]*g+D[i+2]*f)*e;o[i+3]=A}
 x.putImageData(out,0,0)};
 try{for(let N=5;N<W;N*=2)levels.push(level(N));levels.push(level(W));frame(0)}catch{pic.classList.remove('wait');return}
-pic.append(c);pic.classList.remove('wait');play(frame,()=>c.remove(),2100,42)};
+pic.append(c);pic.classList.remove('wait');play(frame,()=>c.remove(),len,42)};
 img.complete&&img.naturalWidth?go():(img.addEventListener('load',go,{once:true}),img.addEventListener('error',()=>pic.classList.remove('wait'),{once:true}))};
 
 // opening: everything starts tearing at once; the logo settles at 1 s, the menu at 2 s, Book and Instagram at 3 s.
@@ -486,10 +486,13 @@ if(boot.contains('boot')){box.classList.add('wait');load(box);
 const home=document.querySelector('[data-view=home]'),foot=document.querySelector('footer'),q=e=>[...e.querySelectorAll(':scope>*')];
 const say=home.querySelector('.say'),stats=home.querySelector('.stats'),crew=home.querySelector('.team .in>div:last-child');
 const jobs=new Map([[say,()=>glitch(say,q(say),2100)],[stats,()=>glitch(stats,q(stats))],[crew,()=>glitch(crew,[crew.querySelector('h2'),...q(crew.querySelector('.who'))])],[foot,()=>glitch(foot,q(foot))]]);
-home.querySelectorAll('.pic').forEach(e=>jobs.set(e,()=>load(e)));
-const start=e=>{const j=jobs.get(e);if(!j||document.body.classList.contains('inner'))return;jobs.delete(e);seen.unobserve(e);(e.closest('.band')||e).classList.remove('dark');j()};
-const seen=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&start(e.target)),{rootMargin:'0px 0px -18% 0px'});
-const end=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&start(e.target)));
+home.querySelectorAll('.pic').forEach(e=>jobs.set(e,()=>load(e,e.closest('.about')?3150:2100)));
+const start=e=>{const j=jobs.get(e);if(!j||document.body.classList.contains('inner'))return;jobs.delete(e);seen.unobserve(e);end.unobserve(e);(e.closest('.band')||e).classList.remove('dark');j()};
+// nothing below the reel starts until the visitor actually scrolls, even if it is already on screen
+const inView=new Set;let moved=false;
+const note=l=>l.forEach(e=>{if(e.isIntersecting){inView.add(e.target);if(moved)start(e.target)}else inView.delete(e.target)});
+addEventListener('scroll',function f(){if(scrollY<8||document.body.classList.contains('inner'))return;moved=true;removeEventListener('scroll',f);[...inView].forEach(start)},{passive:true});
+const seen=new IntersectionObserver(note,{rootMargin:'0px 0px -18% 0px'}),end=new IntersectionObserver(note);
 jobs.forEach((_,e)=>{e.classList.add('wait');(e.closest('.band')||e).classList.add('dark');(e===foot?end:seen).observe(e);e.addEventListener('focusin',()=>start(e))});
 }
 const hot=window.claude?.hot;
