@@ -181,6 +181,7 @@ figcaption{margin-top:10px;color:var(--green)}
 .set{display:grid;grid-template-columns:.75fr 1.33fr 1.33fr;gap:clamp(12px,2vw,28px);margin-top:clamp(28px,4vw,48px)}
 .set .pic{height:clamp(180px,27vw,350px)}
 @media(max-width:760px){.room .head,.pair{grid-template-columns:minmax(0,1fr)}.pair .pic{height:auto;aspect-ratio:1.5}.set{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.set figure:last-child{grid-column:span 2}.set .pic{height:52vw}}
+.talls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,28px);margin-top:clamp(28px,4vw,48px)}.talls .pic{aspect-ratio:.8}@media(max-width:760px){.talls{grid-template-columns:repeat(2,minmax(0,1fr))}.talls figure:last-child{grid-column:span 2}}
 
 /* Short films */
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px clamp(34px,3.4vw,46px);margin-top:48px;padding-right:18px}
@@ -353,6 +354,11 @@ if(/^#?(home|about)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion
 <figure><div class="pic"><img loading="lazy" src="col/car-rig.webp" alt="Two people fixing a metal camera mount to a car door at night"></div><figcaption>Rigging a car for Too Good For Me</figcaption></figure>
 <figure><div class="pic"><img loading="lazy" src="col/mine.webp" alt="A camera operator on a boulder above an open pit, filming an actor in an open jacket"></div><figcaption>Before It All Ends</figcaption></figure>
 </div>
+<div class="talls">
+<figure><div class="pic"><img loading="lazy" src="col/street.webp" alt="Three crew members on a curb at night around a cinema camera on a tripod, with a donut shop across the street"></div><figcaption>Between setups</figcaption></figure>
+<figure><div class="pic"><img loading="lazy" src="col/prop-body.webp" alt="A crew member in blue gloves laughing behind a fake torso prop with rubber organs, laid on a moving blanket"></div><figcaption>Practical effects</figcaption></figure>
+<figure><div class="pic"><img loading="lazy" src="col/fully-rigged.webp" alt="A camera operator in sunglasses on an apple box behind a rigged cinema camera, with red circles pointing out a beer bottle clamped to the tripod"></div><figcaption>Fully rigged</figcaption></figure>
+</div>
 </div></section>
 <section class="page book" data-view="book" hidden><div class="in">
 <div><h2>Got a song coming out?</h2>
@@ -460,7 +466,7 @@ run();addEventListener('hashchange',run);document.addEventListener('visibilitych
 // no point playing it once it has scrolled away
 if('IntersectionObserver' in window)new IntersectionObserver(l=>{shown=l.at(-1).isIntersecting;run()}).observe(box)}
 // live dithered edges on the reel: the middle 60% is the clean video, then it breaks up into dots of its own colors.
-// each dot is the video's color pushed to one of a few brightness steps, so the edges stay as bright as the picture. Runs on the graphics chip.
+// each dot is the video's color pushed to one of a few brightness steps, so the edges stay as bright as the picture. Runs on the graphics chip, or in plain canvas where there isn't one.
 if(reel){const c=document.createElement('canvas');c.className='edge';c.setAttribute('aria-hidden','true');reel.after(c);
 const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}',FS=`precision highp float;uniform sampler2D v;uniform vec2 s,k;
 float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}
@@ -477,13 +483,24 @@ g.linkProgram(P);if(!g.getProgramParameter(P,g.LINK_STATUS)){g=null;return}g.use
 g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const p=g.getAttribLocation(P,'p');g.enableVertexAttribArray(p);g.vertexAttribPointer(p,2,g.FLOAT,false,0,0);
 g.bindTexture(g.TEXTURE_2D,g.createTexture());for(const[n,v]of[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,n,v);
 k={s:g.getUniformLocation(P,'s'),k:g.getUniformLocation(P,'k')};W=0};
-const draw=()=>{if(!g||reel.readyState<2||!box.clientWidth)return;const bw=box.clientWidth,bh=box.clientHeight,px=bw>1000?3:2,w=Math.ceil(bw/px),h=Math.ceil(bh/px);
+let draw=()=>{if(!g||reel.readyState<2||!box.clientWidth)return;const bw=box.clientWidth,bh=box.clientHeight,px=bw>1000?3:2,w=Math.ceil(bw/px),h=Math.ceil(bh/px);
 if(w!==W||h!==H){W=c.width=w;H=c.height=h;c.style.width=w*px+'px';c.style.height=h*px+'px';g.viewport(0,0,w,h);g.uniform2f(k.s,w,h);const a=reel.videoWidth/reel.videoHeight,z=bw/bh;g.uniform2f(k.k,Math.min(1,z/a),Math.min(1,a/z))}
 g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,reel);g.drawArrays(g.TRIANGLES,0,3)};
 c.addEventListener('webglcontextlost',e=>{e.preventDefault();g=null});c.addEventListener('webglcontextrestored',()=>{init();draw()});
-init();if(g){if(reel.requestVideoFrameCallback){const f=()=>{draw();reel.requestVideoFrameCallback(f)};reel.requestVideoFrameCallback(f)}
+init();
+if(!g){const c2=c.cloneNode();c.replaceWith(c2);const x=c2.getContext('2d',{willReadFrequently:true});let D=[0],list,was='',t0=0;
+for(let n=1;n<8;n*=2){const m=[];for(let y=0;y<n*2;y++)for(let X=0;X<n*2;X++)m.push(4*D[y%n*n+X%n]+[0,2,3,1][(y>=n)*2+(X>=n)]);D=m}
+const sm=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
+draw=()=>{const bw=box.clientWidth,bh=box.clientHeight;if(reel.readyState<2||!bw)return;const now=performance.now();if(now-t0<38)return;t0=now;
+const px=bw>1000?3:2,w=Math.ceil(bw/px),h=Math.ceil(bh/px);if(was!==w+'x'+h){was=w+'x'+h;c2.width=w;c2.height=h;c2.style.width=w*px+'px';c2.style.height=h*px+'px';list=[];
+for(let y=0,i=0;y<h;y++)for(let X=0;X<w;X++,i+=4){const u=Math.abs(2*(X+.5)/w-1),v=Math.abs(2*(y+.5)/h-1),t=Math.min(1,((u**4.5+v**4.5)**(1/4.5)-.6)/.4);if(t>0)list.push(i,(D[(y&7)*8+(X&7)]+.5)/64,sm(0,.75,t),255*sm(0,.2,t))}}
+const vw=reel.videoWidth,vh=reel.videoHeight,q=Math.min(vw/w,vh/h);x.globalCompositeOperation='copy';x.drawImage(reel,(vw-w*q)/2,(vh-h*q)/2,w*q,h*q,0,0,w,h);
+const src=x.getImageData(0,0,w,h).data,out=x.createImageData(w,h),o=out.data;
+for(let n=0;n<list.length;n+=4){const i=list[n],R=src[i],G=src[i+1],L=src[i+2],l=Math.max(1,R*.3+G*.59+L*.11),e=1+list[n+2]*(Math.floor(l/85+list[n+1])*85/l-1);o[i]=R*e;o[i+1]=G*e;o[i+2]=L*e;o[i+3]=list[n+3]}
+x.putImageData(out,0,0)}}
+{if(reel.requestVideoFrameCallback){const f=()=>{draw();reel.requestVideoFrameCallback(f)};reel.requestVideoFrameCallback(f)}
 else{let last=-1;const f=()=>{if(!reel.paused&&reel.currentTime!==last){last=reel.currentTime;draw()}requestAnimationFrame(f)};requestAnimationFrame(f)}
-addEventListener('resize',draw)}}
+addEventListener('resize',()=>draw())}}
 document.querySelectorAll('[data-empty]').forEach(e=>{const t=e.textContent;e.innerHTML=Array(+e.dataset.empty).fill(`<div class="box empty"><div class="pic">${t}</div><i></i><i></i><i></i></div>`).join('')});
 
 $('send').addEventListener('click',e=>{if(!f.reportValidity()){e.preventDefault();return}
