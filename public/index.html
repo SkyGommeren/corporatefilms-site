@@ -242,7 +242,13 @@ a:not(.film,.btn):hover,.film:hover h3{text-shadow:0 0 2px currentColor,0 0 8px 
 .film:hover .pic,.film:hover .box::before{box-shadow:0 0 6px #ff6a50,0 0 28px #ff4a3099}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Phones and Safari draw CSS filters at low resolution, slowly and with stray lines, so they get none: same type and glow, just crisp */
+html.lite *,html.lite *::before,html.lite *::after{filter:none!important}
+html.lite .ic{border-radius:9px;box-shadow:0 0 4px var(--dim),0 0 15px var(--dim)}
+.slice{pointer-events:none;-webkit-user-select:none;user-select:none}
 </style>
+<script>/* lite: phones, tablets, Safari and narrow windows (see the filter rule above) */
+if(/iP(hone|ad|od)|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)||/^((?!chrome|chromium|android|crios|fxios).)*safari/i.test(navigator.userAgent)||innerWidth<=760)document.documentElement.classList.add('lite')</script>
 <script>/* opening on the home page: hold the top bar back until its glitch-in */
 if(/^#?(home|about)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const h=document.documentElement;h.classList.add('boot');setTimeout(()=>h.classList.remove('boot'),6000)}</script>
 </head>
@@ -270,8 +276,8 @@ if(/^#?(home|about)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion
 </div>
 </section>
 <section class="band team" id="team"><div class="in">
-<div class="shots"><div class="pic"><img loading="lazy" src="col/sky.webp" alt="Sky Gommeren leaning beside a cinema camera, in grainy black and white"></div>
-<div class="pic"><img loading="lazy" src="col/jump.webp" alt="A Corporate Films crew member in mid-air on a parking structure roof, pointing at the camera, in grainy black and white"></div></div>
+<div class="shots"><div class="pic"><img loading="lazy" src="col/jump.webp" alt="A Corporate Films crew member in mid-air on a parking structure roof, pointing at the camera, in grainy black and white"></div>
+<div class="pic"><img loading="lazy" src="col/sky.webp" alt="Sky Gommeren leaning beside a cinema camera, in grainy black and white"></div></div>
 <div><h2>The team</h2>
 <div class="who">
 <div><h3>Riley O’Doherty</h3><p>Director&nbsp;| Producer&nbsp;| Co-Founder</p><a href="https://www.instagram.com/r_odoc/" target="_blank" rel="noopener">@r_odoc</a></div>
@@ -401,8 +407,11 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,box=$('reel');l
 if(!calm){reel=document.createElement('video');Object.assign(reel,{muted:true,defaultMuted:true,loop:true,playsInline:true,autoplay:!held,preload:'auto',disablePictureInPicture:true,tabIndex:-1});reel.setAttribute('muted','');reel.setAttribute('aria-hidden','true');
 reel.addEventListener('playing',()=>box.classList.add('on'));reel.src=innerWidth<=760?'reel-small-2.mp4':'reel-2.mp4';box.append(reel);
 // on opening, the reel waits on its first frame until the dots have half cleared (see loadLive)
-const run=()=>held?0:document.body.classList.contains('inner')||document.hidden?reel.pause():reel.play().catch(()=>{});
-release=()=>{if(held){held=false;run()}};run();addEventListener('hashchange',run);document.addEventListener('visibilitychange',run)}
+let shown=true;
+const run=()=>held?0:document.body.classList.contains('inner')||document.hidden||!shown?reel.pause():reel.play().catch(()=>{});
+release=()=>{if(held){held=false;run()}};run();addEventListener('hashchange',run);document.addEventListener('visibilitychange',run);
+// no point playing it once it has scrolled away
+if('IntersectionObserver' in window)new IntersectionObserver(l=>{shown=l.at(-1).isIntersecting;run()}).observe(box)}
 document.querySelectorAll('[data-empty]').forEach(e=>{const t=e.textContent;e.innerHTML=Array(+e.dataset.empty).fill(`<div class="box empty"><div class="pic">${t}</div><i></i><i></i><i></i></div>`).join('')});
 
 $('send').addEventListener('click',e=>{if(!f.reportValidity()){e.preventDefault();return}
@@ -423,7 +432,21 @@ let n=0;
 // runs draw(0 to 1) at 24 frames a second unless told otherwise, then done()
 const play=(draw,done,LEN=LOAD,FPS=24)=>{let t0=0,last=-1;const f=t=>{t0||=t;const p=(t-t0)/LEN;if(p>=1)return done();const k=Math.floor((t-t0)*FPS/1000);if(k!==last){last=k;draw(p,k)}requestAnimationFrame(f)};requestAnimationFrame(f)};
 
-const glitch=(el,parts,len,freq=.045,stagger=.5)=>{const id='tear'+n++,pad=Math.max(6,3600/(el.offsetHeight||100)),f=document.createElementNS(NS,'filter');
+// lighter glitch for phones: two copies show a few horizontal strips pushed sideways, cut out of the original
+const lite=document.documentElement.classList.contains('lite');
+const tear=(el,parts,len,freq,stagger)=>{const path=e=>{const p=[];for(;e!==el;e=e.parentNode)p.unshift([...e.parentNode.children].indexOf(e));return p},paths=parts.map(path);
+el.classList.remove('wait');const copies=[0,1].map(()=>{const c=el.cloneNode(true);c.classList.add('slice');c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.inert=true;c.setAttribute('aria-hidden','true');
+c.style.cssText=`position:absolute;margin:0;left:${el.offsetLeft}px;top:${el.offsetTop}px;width:${el.offsetWidth}px;height:${el.offsetHeight}px;visibility:hidden`;el.after(c);return[c,paths.map(p=>p.reduce((e,i)=>e.children[i],c))]});
+const H=el.offsetHeight,strip=Math.max(3,Math.min(26,H*.16));parts.forEach(e=>e.style.opacity=0);
+play((p,k)=>{const left=(1-p)**1.6,burst=p<.22||Math.random()<.2+.55*left;
+const see=parts.map((e,i)=>{const q=(p-stagger*i/parts.length)/.22;return q<=0?0:q>=1?1:Math.random()<.25+.75*q?1:.12});
+parts.forEach((e,i)=>e.style.opacity=see[i]);
+if(!burst){el.style.clipPath='';copies.forEach(([c])=>c.style.visibility='hidden');return}
+let hole='';copies.forEach(([c,ps])=>{let d='';for(let n=0,m=2+Math.random()*(1+H/90)|0;n<m;n++){const y=Math.random()*H|0,h=2+Math.random()*strip|0,b=`M-60 ${y}H3000V${y+h}H-60Z`;d+=b;hole+=b}
+c.style.visibility='visible';c.style.clipPath=`path("${d}")`;c.style.translate=`${((Math.random()-.5)*2*(46*left+5)).toFixed(1)}px 0`;ps.forEach((e,i)=>e.style.opacity=see[i])});
+el.style.clipPath=`path(evenodd,"M-60 -60H3000V${H+60}H-60Z${hole}")`},
+()=>{el.style.clipPath='';parts.forEach(e=>e.style.opacity='');copies.forEach(([c])=>c.remove())},len)};
+const glitch=(el,parts,len,freq=.045,stagger=.5)=>{if(lite)return tear(el,parts,len,freq,stagger);const id='tear'+n++,pad=Math.max(6,3600/(el.offsetHeight||100)),f=document.createElementNS(NS,'filter');
 for(const[k,v]of Object.entries({id,x:'-12%',y:-pad+'%',width:'124%',height:100+2*pad+'%','color-interpolation-filters':'sRGB'}))f.setAttribute(k,v);
 f.innerHTML=`<feTurbulence type="fractalNoise" baseFrequency="0.0001 ${freq}" numOctaves="2" seed="1"/><feComponentTransfer result="n"><feFuncR type="discrete" tableValues="0 .12 .3 .5 .5 .5 .7 .88 1"/></feComponentTransfer>
 <feDisplacementMap in="SourceGraphic" in2="n" xChannelSelector="R" yChannelSelector="A" scale="0" result="a"/><feColorMatrix in="a" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="red"/>
@@ -462,7 +485,7 @@ for(let q=0,i=0;q<n;q++,i+=4){const v=va[q]*g+vb[q]*f;const e=v>bay[q]?1+up*(1-v
 o[i]=(d[i]*g+D[i]*f)*e;o[i+1]=(d[i+1]*g+D[i+1]*f)*e;o[i+2]=(d[i+2]*g+D[i+2]*f)*e;o[i+3]=A}
 x.putImageData(out,0,0)};
 try{for(let N=5;N<W;N*=2)levels.push(level(N));levels.push(level(W));frame(0)}catch{pic.classList.remove('wait');return}
-pic.append(c);pic.classList.remove('wait');play(frame,()=>c.remove(),len,42)};
+pic.append(c);pic.classList.remove('wait');play(frame,()=>c.remove(),len,lite?30:42)};
 img.complete&&img.naturalWidth?go():(img.addEventListener('load',go,{once:true}),img.addEventListener('error',()=>pic.classList.remove('wait'),{once:true}))};
 
 // the same dots over the reel: the first part plays on its first frame during the pause, then the reel starts and the rest clears over it
@@ -484,7 +507,7 @@ const dots=1-ease(clamp((p-.55)/.42)),A=255*(1-ease(clamp((p-.86)/.14))),up=.75*
 for(let q=0,i=0;q<n;q++,i+=4){const R=d[i],G=d[i+1],L=d[i+2];let v=((R*77+G*150+L*29)/256-lo)*z;v=v<0?0:v>1?1:v;const e=v>bay[q]?1+up*(1-v):down;o[i]=R*e;o[i+1]=G*e;o[i+2]=L*e;o[i+3]=A}
 x.putImageData(out,0,0)};
 try{frame(0)}catch{box.classList.remove('wait');release();return}
-box.append(c);box.classList.remove('wait');play(frame,()=>{release();c.remove()},total,42)};
+box.append(c);box.classList.remove('wait');play(frame,()=>{release();c.remove()},total,lite?30:42)};
 reel.readyState>=2||img.complete&&img.naturalWidth?begin():(img.addEventListener('load',begin,{once:true}),img.addEventListener('error',()=>{box.classList.remove('wait');release()},{once:true}))};
 
 // opening: everything starts tearing at once; the logo settles at 1 s, the menu at 2 s, Book and Instagram at 3 s.
