@@ -426,7 +426,7 @@ const all=()=>document.querySelectorAll('.pic img[src^="crt/"]').forEach(color);
 if(matchMedia('(any-hover:hover)').matches)all();
 else document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')all();else{const g=e.target.closest?.('.film,.pic')?.querySelector('img[src^="crt/"]');if(g)color(g)}})}
 
-// Loading in: on the home page, text tears in sideways and stills load from dithered blur to clear, over 3 seconds
+// Loading in: on the home page, text tears in sideways and stills load from dithered blur to clear
 if(!calm&&'IntersectionObserver' in window){
 const LOAD=3000,clamp=x=>x<0?0:x>1?1:x;
 const B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
@@ -452,7 +452,7 @@ turb.setAttribute('seed',1+(k*7)%97);map.setAttribute('scale',(amp*(.5+Math.rand
 parts.forEach((e,i)=>{const q=(p-stagger*i/parts.length)/.22;e.style.opacity=q<=0?0:q>=1?1:Math.random()<.25+.75*q?1:.12})},
 ()=>{el.style.filter='';parts.forEach(e=>e.style.opacity='');f.remove()},len)};
 
-const load=(pic,gray)=>{const img=pic.querySelector('img');img.loading='eager';const go=()=>{
+const load=pic=>{const img=pic.querySelector('img');img.loading='eager';const go=()=>{
 const px=pic.clientWidth>1500?3:2,W=Math.max(40,Math.round(pic.clientWidth/px)),H=Math.max(40,Math.round(pic.clientHeight/px)),c=document.createElement('canvas');c.className='load';c.width=W;c.height=H;
 const x=c.getContext('2d'),iw=img.naturalWidth,ih=img.naturalHeight,sc=Math.max(W/iw,H/ih),pos=getComputedStyle(img).objectPosition.split(' ').map(v=>parseFloat(v)/100);
 const sw=W/sc,sh=H/sc,sx=(iw-sw)*(pos[0]??.5),sy=(ih-sh)*(pos[1]??.5),out=x.createImageData(W,H),o=out.data,n=W*H;
@@ -468,21 +468,19 @@ const bay=new Float32Array(n);for(let q=0;q<n;q++)bay[q]=B[((q/W|0)&3)*4+(q%W&3)
 const ease=v=>v*v*(3-2*v);
 const frame=p=>{
 const at=clamp(p/.85)*(levels.length-1),j=Math.min(levels.length-2,at|0),f=at-j,g=1-f,{d,v:va}=levels[j],{d:D,v:vb}=levels[j+1];
-// color drifts to the photo's own across the whole load; the dots melt away near the end, then the sharp photo fades up
-const mix=ease(clamp((p-.08)/.77)),dots=1-ease(clamp((p-.55)/.42)),A=255*(1-ease(clamp((p-.86)/.14))),up=1+.75*dots,down=1-.62*dots;
-for(let q=0,i=0;q<n;q++,i+=4){const v=va[q]*g+vb[q]*f;let R,G,L,e;
-if(v>bay[q]){let m=(v-.25)*1.5;m=m<0?0:m>1?1:m;if(gray)R=G=L=88+52*m;else{R=138+110*m;G=212+42*m;L=88+70*m}e=up}
-else{const m=v*.45;if(gray)R=G=L=9+40*m;else{R=24+70*m;G=32+120*m;L=18+30*m}e=down}
-o[i]=R+((d[i]*g+D[i]*f)*e-R)*mix;o[i+1]=G+((d[i+1]*g+D[i+1]*f)*e-G)*mix;o[i+2]=L+((d[i+2]*g+D[i+2]*f)*e-L)*mix;o[i+3]=A}
+// dots carry the photo's own colors, brighter and darker around the true value; they melt away near the end, then the sharp photo fades up
+const dots=1-ease(clamp((p-.55)/.42)),A=255*(1-ease(clamp((p-.86)/.14))),up=.75*dots,down=1-.62*dots;
+for(let q=0,i=0;q<n;q++,i+=4){const v=va[q]*g+vb[q]*f;const e=v>bay[q]?1+up*(1-v):down;
+o[i]=(d[i]*g+D[i]*f)*e;o[i+1]=(d[i+1]*g+D[i+1]*f)*e;o[i+2]=(d[i+2]*g+D[i+2]*f)*e;o[i+3]=A}
 x.putImageData(out,0,0)};
 try{for(let N=5;N<W;N*=2)levels.push(level(N));levels.push(level(W));frame(0)}catch{pic.classList.remove('wait');return}
-pic.append(c);pic.classList.remove('wait');play(frame,()=>c.remove(),LOAD,42)};
+pic.append(c);pic.classList.remove('wait');play(frame,()=>c.remove(),2100,42)};
 img.complete&&img.naturalWidth?go():(img.addEventListener('load',go,{once:true}),img.addEventListener('error',()=>pic.classList.remove('wait'),{once:true}))};
 
 // opening: everything starts tearing at once; the logo settles at 1 s, the menu at 2 s, Book and Instagram at 3 s.
-// behind them the reel's still loads from black and white dots into color over 3 s
+// behind them the reel's still sharpens out of dots in its own colors
 const boot=document.documentElement.classList;
-if(boot.contains('boot')){box.classList.add('wait');load(box,true);
+if(boot.contains('boot')){box.classList.add('wait');load(box);
 [['.name',1000],['.top nav',2000],['.icons',3000]].forEach(([sel,len])=>{const e=document.querySelector(sel);glitch(e,sel==='.name'?[e]:[...e.children],len,.11,0)});boot.remove('boot')}
 
 const home=document.querySelector('[data-view=home]'),foot=document.querySelector('footer'),q=e=>[...e.querySelectorAll(':scope>*')];
