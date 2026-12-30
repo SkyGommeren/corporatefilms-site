@@ -93,12 +93,10 @@ h2,.name,.stat b{filter:blur(.15px)}
 .reel::after{content:"";position:absolute;z-index:1;inset:0 0 auto;height:min(230px,34%);background:linear-gradient(#000d,#0009 45%,#0000)}
 /* the still covers YouTube's buttons and title, then fades away */
 .reel img{transition:opacity .9s;z-index:1}
-.reel.on img{opacity:0}
+.reel.on img{opacity:0;transition:none}
 .inner .reel{display:none}
 .reel img,.reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:none}
-.reel p{position:absolute;left:0;right:0;top:calc(50% + max(27svh,14vw));text-align:center;color:var(--blue);font-size:19px}
 
-.reel iframe{position:absolute;left:50%;top:50%;translate:-50% -50%;width:100%;height:100%;border:0;pointer-events:none}
 /* About */
 .about{border-top:0}
 .about .in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px clamp(28px,5vw,80px);align-items:center}
@@ -254,7 +252,7 @@ if(/^#?(home|about)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion
 <nav aria-label="Main"><a href="#music-videos">Music videos</a><a href="#reels">Reels</a><a href="#films">Films</a><a href="#commercial">Commercial</a></nav>
 </header>
 <main>
-<section class="reel" id="reel" aria-label="Reel: Carbon is a Human Cat, J3Mob"><img src="reel-still.jpg" alt=""></section>
+<section class="reel" id="reel" aria-label="Reel: Carbon is a Human Cat, J3Mob"><picture><source media="(prefers-reduced-motion:reduce)" srcset="reel-still.jpg"><img src="reel-start.jpg" alt=""></picture></section>
 <div data-view="home">
 <h1 class="sr">Corporate Films, music videos in Los Angeles</h1>
 <section class="band about" id="about"><div class="in">
@@ -395,26 +393,12 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.when'))close(
 document.addEventListener('focusin',e=>{if(!e.target.closest('.when'))close()})}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash===location.hash){e.preventDefault();go()}});
 
-// The reel. It plays from YouTube on the live site. For a video file instead, put it beside this page and name it here, such as 'reel.mp4'.
-const reelFile='',reelYouTube='ZSXyGgDGVr4';
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,box=$('reel');
-if(!calm&&reelFile){const v=document.createElement('video');Object.assign(v,{src:reelFile,muted:true,loop:true,playsInline:true,autoplay:true});v.onplaying=()=>box.classList.add('on');box.append(v)}
-else if(!calm&&location.protocol==='https:'&&!/claude/.test(location.hostname)){
-const slot=document.createElement('div');box.append(slot);let p,timer=0,looping=0;
-// YouTube shows its title and buttons for about three seconds whenever playback starts, so wait those out behind the still
-const hide=()=>{clearTimeout(timer);timer=0;box.classList.remove('on')};
-// YouTube flashes its buttons on every start, stall or seek; uncover only after 7 s of unbroken playback
-const reveal=()=>{hide();timer=setTimeout(()=>{if(!document.hidden&&p.getPlayerState()===1)box.classList.add('on')},7000)};
-const noCaptions=()=>{try{p.unloadModule('captions');p.unloadModule('cc');p.setOption('captions','track',{})}catch{}};
-window.onYouTubeIframeAPIReady=()=>{p=new YT.Player(slot,{host:'https://www.youtube-nocookie.com',videoId:reelYouTube,
-playerVars:{autoplay:1,mute:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,modestbranding:1,playsinline:1,rel:0,origin:location.origin},
-events:{onReady:()=>{const f=p.getIframe();f.tabIndex=-1;f.title='Reel';p.mute();noCaptions();p.playVideo()},onApiChange:noCaptions,
-onStateChange:e=>{if(e.data===1){noCaptions();reveal()}else if(e.data===0){hide();p.seekTo(0);p.playVideo()}else hide()}}});
-// go back to the start behind the still, before YouTube's end screen appears
-setInterval(()=>{const d=p.getDuration?.(),t=p.getCurrentTime?.();if(d>30&&t>d-2.5&&!looping){looping=1;hide();setTimeout(()=>{p.seekTo(0);p.playVideo();reveal();setTimeout(()=>looping=0,3000)},900)}},700)};
-document.addEventListener('visibilitychange',()=>{if(!p?.playVideo)return;hide();if(!document.hidden&&!document.body.classList.contains('inner')){p.playVideo();if(p.getPlayerState()===1)reveal()}});
-addEventListener('hashchange',()=>document.body.classList.contains('inner')?p?.pauseVideo?.():p?.playVideo?.());
-const a=document.createElement('script');a.src='https://www.youtube.com/iframe_api';document.head.append(a)}
+// The reel: a muted, looping file beside this page (a lighter one on phones). reel-start.jpg is its first frame, shown until it plays.
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,box=$('reel');let reel=null;
+if(!calm){reel=document.createElement('video');Object.assign(reel,{muted:true,defaultMuted:true,loop:true,playsInline:true,autoplay:true,preload:'auto',disablePictureInPicture:true,tabIndex:-1});reel.setAttribute('muted','');reel.setAttribute('aria-hidden','true');
+reel.addEventListener('playing',()=>box.classList.add('on'));reel.src=innerWidth<=760?'reel-small.mp4':'reel.mp4';box.append(reel);
+const run=()=>document.body.classList.contains('inner')||document.hidden?reel.pause():reel.play().catch(()=>{});
+run();addEventListener('hashchange',run);document.addEventListener('visibilitychange',run)}
 document.querySelectorAll('[data-empty]').forEach(e=>{const t=e.textContent;e.innerHTML=Array(+e.dataset.empty).fill(`<div class="box empty"><div class="pic">${t}</div><i></i><i></i><i></i></div>`).join('')});
 
 $('send').addEventListener('click',e=>{if(!f.reportValidity()){e.preventDefault();return}
@@ -477,10 +461,32 @@ try{for(let N=5;N<W;N*=2)levels.push(level(N));levels.push(level(W));frame(0)}ca
 pic.append(c);pic.classList.remove('wait');play(frame,()=>c.remove(),len,42)};
 img.complete&&img.naturalWidth?go():(img.addEventListener('load',go,{once:true}),img.addEventListener('error',()=>pic.classList.remove('wait'),{once:true}))};
 
+// the same dots, drawn live over the reel while it is already playing
+const loadLive=len=>{const img=box.querySelector('img'),begin=()=>{
+const px=box.clientWidth>1500?3:2,W=Math.round(box.clientWidth/px),H=Math.round(box.clientHeight/px),n=W*H,c=document.createElement('canvas');c.className='load';c.width=W;c.height=H;
+const x=c.getContext('2d'),out=x.createImageData(W,H),o=out.data,cv=(w,h,read)=>{const e=document.createElement('canvas');e.width=w;e.height=h;const k=e.getContext('2d',read?{willReadFrequently:true}:{});k.imageSmoothingQuality='high';return[e,k]};
+const steps=[];for(let N=5;N<W;N*=2)steps.push(N);steps.push(W);const [,w]=cv(W,H,true),small=steps.map(N=>cv(N,Math.max(2,Math.round(N*H/W))));
+const bay=new Float32Array(n);for(let q=0;q<n;q++)bay[q]=B[((q/W|0)&3)*4+(q%W&3)];
+const ease=v=>v*v*(3-2*v);let lo=-1,hi=0;
+const frame=p=>{const src=reel.readyState>=2?reel:img,at=clamp(p/.85)*(steps.length-1),j=Math.min(steps.length-2,at|0),f=at-j;
+// shrink the current picture in halves to the two nearest blur levels, then blend them
+const put=(k,al)=>{let from=src;for(let m=steps.length-2;m>=k;m--){const[e,g]=small[m];g.drawImage(from,0,0,e.width,e.height);from=e}
+for(let m=k+1;m<Math.min(k+3,steps.length-1);m++){const[e,g]=small[m];g.drawImage(from,0,0,e.width,e.height);from=e}
+w.globalAlpha=al;w.drawImage(from,0,0,W,H)};
+put(j,1);put(j+1,f);
+const d=w.getImageData(0,0,W,H).data,h=new Uint32Array(256);for(let i=0;i<d.length;i+=16)h[(d[i]*77+d[i+1]*150+d[i+2]*29)>>8]++;
+const t=d.length/16;let a=0,l=0,u=255;for(;l<255&&(a+=h[l])<t*.08;l++);for(a=0;u>0&&(a+=h[u])<t*.06;u--);u=Math.max(u,l+24);if(lo<0){lo=l;hi=u}else{lo+=(l-lo)*.3;hi+=(u-hi)*.3}
+const dots=1-ease(clamp((p-.55)/.42)),A=255*(1-ease(clamp((p-.86)/.14))),up=.75*dots,down=1-.62*dots,z=1/(hi-lo);
+for(let q=0,i=0;q<n;q++,i+=4){const R=d[i],G=d[i+1],L=d[i+2];let v=((R*77+G*150+L*29)/256-lo)*z;v=v<0?0:v>1?1:v;const e=v>bay[q]?1+up*(1-v):down;o[i]=R*e;o[i+1]=G*e;o[i+2]=L*e;o[i+3]=A}
+x.putImageData(out,0,0)};
+try{frame(0)}catch{box.classList.remove('wait');return}
+box.append(c);box.classList.remove('wait');play(frame,()=>c.remove(),len,42)};
+reel.readyState>=2||img.complete&&img.naturalWidth?begin():img.addEventListener('load',begin,{once:true})};
+
 // opening: everything starts tearing at once; the logo settles at 1 s, the menu at 2 s, Book and Instagram at 3 s.
-// behind them the reel's still sharpens out of dots in its own colors
+// behind them the reel plays from the first moment and sharpens out of its dots over 2 s
 const boot=document.documentElement.classList;
-if(boot.contains('boot')){box.classList.add('wait');load(box);
+if(boot.contains('boot')){box.classList.add('wait');loadLive(2000);
 [['.name',1000],['.top nav',2000],['.icons',3000]].forEach(([sel,len])=>{const e=document.querySelector(sel);glitch(e,sel==='.name'?[e]:[...e.children],len,.11,0)});boot.remove('boot')}
 
 const home=document.querySelector('[data-view=home]'),foot=document.querySelector('footer'),q=e=>[...e.querySelectorAll(':scope>*')];
