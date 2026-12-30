@@ -134,12 +134,12 @@ html.lite{overflow-x:clip}html.lite body{position:relative}
 [hidden]{display:none!important}
 .under{display:none}
 @media(max-width:760px){body:not(.inner) header .bk,body:not(.inner) header nav{display:none}
-.top.under{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:22px;min-height:calc(100svh - 32px - 2*var(--lg) - var(--rh));padding-top:12px;padding-bottom:18px}.under .bk{height:78px;justify-content:center;font-size:34px;padding:2px 0 0;border-width:3px;box-shadow:0 0 5px var(--dim),0 0 22px var(--dim)}.under .bk::before{content:none}}
+.top.under{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:72px;padding-top:12px;padding-bottom:18px}.under .bk{height:78px;justify-content:center;font-size:34px;padding:2px 0 0;border-width:3px;box-shadow:0 0 5px var(--dim),0 0 22px var(--dim)}.under .bk::before{content:none}}
 @media(max-width:760px){.top{row-gap:1px}.top nav{margin-top:-5px}.name{font-size:min(22px,5.6vw);transform:translate(-.4px,.5px)}.name br{display:inline}.top nav{justify-content:space-between;gap:0}.top nav a{font-size:clamp(9.5px,2.85vw,13px);padding:14px 0 11px}
 @media(max-width:760px){.top.under nav{margin:0;display:grid;grid-template-columns:auto;justify-content:start;gap:0}.top.under nav a{justify-self:start;font-size:min(6.2vw,34px);padding:10px 0 9px}.top.under nav a::after{bottom:5px}
 body{--lg:min(64px,calc((100vw - 48px - max(8vw,36px))/8.7));
-/* the video gets whatever height the logo, menu and Book leave on the first screen */
---rh:clamp(56.25vw,calc(100svh - 238px - 2*var(--lg) - 24.8vw),110vw)}body .reel{aspect-ratio:auto;height:var(--rh)}body:not(.inner) .name{font-size:var(--lg);white-space:nowrap}body:not(.inner) header.top{column-gap:12px}}
+/* the video fills the first screen under the logo, with the top menu item showing below it */
+--rh:max(56.25vw,calc(100svh - 86px - 2*var(--lg)))}body .reel{aspect-ratio:auto;height:var(--rh)}body:not(.inner) .name{font-size:var(--lg);white-space:nowrap}body:not(.inner) header.top{column-gap:12px}}
 .about .in{grid-template-columns:minmax(0,1fr)}.about .stats{grid-template-columns:minmax(0,1fr)}}
 
 /* Films, each drawn as a wireframe box */
@@ -435,7 +435,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 // The reel: a muted, looping file beside this page (a lighter one on phones). reel-start.jpg is its first frame, shown until it plays.
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,box=$('reel');let reel=null,held=!calm&&'IntersectionObserver' in window&&document.documentElement.classList.contains('boot'),release=()=>{};
 if(!calm){reel=document.createElement('video');Object.assign(reel,{muted:true,defaultMuted:true,loop:true,playsInline:true,autoplay:!held,preload:'auto',disablePictureInPicture:true,tabIndex:-1});reel.setAttribute('muted','');reel.setAttribute('aria-hidden','true');
-reel.addEventListener('playing',()=>box.classList.add('on'));reel.src=innerWidth<=760?'reel-small-2.mp4':'reel-2.mp4';box.append(reel);
+reel.addEventListener('playing',()=>box.classList.add('on'));reel.src=innerWidth<=760?box.clientHeight>box.clientWidth*1.1?'reel-tall.mp4':'reel-small-2.mp4':'reel-2.mp4';box.append(reel);
 // on opening, the reel waits on its first frame until the dots have half cleared (see loadLive)
 let shown=true;
 const run=()=>held?0:document.body.classList.contains('inner')||document.hidden||!shown?reel.pause():reel.play().catch(()=>{});
