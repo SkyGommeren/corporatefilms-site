@@ -210,7 +210,8 @@ figcaption{margin-top:10px;color:var(--green)}
 .who::before{top:0}.who>div::after{bottom:0}
 .who>div{position:relative;padding:14px 0 16px}
 .who p{text-wrap:balance}.who a{display:inline-block;padding:4px 0 0;margin-right:18px}
-.team .pic{position:relative}.tag{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:34px 14px 11px;background:linear-gradient(#0000,#000c);color:var(--green);font-family:var(--show);text-transform:uppercase;font-size:clamp(10px,2.9vw,13px);line-height:1.2;letter-spacing:-.01em;pointer-events:none;text-shadow:0 0 2px #000,0 0 7px color-mix(in srgb,currentColor 45%,transparent)}
+.team .pic{position:relative}/* name labels: like the readouts on an old radar screen */
+.tag{--p:#86ff5c;position:absolute;z-index:2;left:12px;bottom:12px;padding:4px 10px 3px;border:2px solid #4fd338;background:#020a02e0;color:var(--p);font:400 clamp(17px,4.6vw,21px)/1.1 VT323,ui-monospace,Menlo,Consolas,monospace;letter-spacing:.045em;white-space:nowrap;pointer-events:none;text-shadow:0 0 1px var(--p),0 0 7px #3dff2a90;box-shadow:0 0 7px #3dff2a59,inset 0 0 9px #3dff2a24}@media(max-width:760px){.tag{left:7px;bottom:7px;padding:2px 6px 1px;font-size:14.5px;border-width:1.5px}}
 @media(max-width:760px){.team .in{grid-template-columns:minmax(0,1fr)}}
 
 /* Booking */
