@@ -11,7 +11,10 @@
 <meta property="og:url" content="https://corporatefilms.mov/">
 <meta property="og:title" content="Corporate Films">
 <meta property="og:description" content="Music videos, reels, films and commercials in Los Angeles.">
-<meta property="og:image" content="https://corporatefilms.mov/reel-still.jpg">
+<meta property="og:image" content="https://corporatefilms.mov/share-logo.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Corporate Films: music videos, reels, films, commercial">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#030303">
 <link rel="preload" href="slant.woff2" as="font" type="font/woff2" crossorigin>
@@ -84,7 +87,7 @@ radial-gradient(9px 10px at 50% 0,var(--g) 24%,#0000) bottom/100% 10px no-repeat
 ::-webkit-scrollbar-button{display:none}
 html.lite{overflow-x:clip}html.lite body{position:relative}
 /* Phone menu: full screen, over everything */
-.icons .mb{display:none}.mb{padding:0;border:0;background:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.icons .mb{display:none}.mb svg{overflow:visible}.mb .hz{stroke-width:11;stroke-linecap:round;opacity:.1}.mb{padding:0;border:0;background:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .mm{position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;border:0;box-sizing:border-box;padding:22px max(4vw,18px) max(22px,env(safe-area-inset-bottom));background:repeating-linear-gradient(#0000,#00000026 2px,#0000 4px),#030303;color:var(--red);overflow:auto;overflow-x:clip;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
 .mm:focus{outline:none}.mm[open]{display:flex;flex-direction:column}.mm::backdrop{background:#030303}
 .mm::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000,#00000026 2px,#0000 4px)}
@@ -292,7 +295,7 @@ a:not(.film,.btn):hover,.film:hover h3{text-shadow:0 0 2px currentColor,0 0 8px 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Phones and Safari draw CSS filters at low resolution, slowly and with stray lines, so they get none: same type and glow, just crisp */
 html.lite *,html.lite *::before,html.lite *::after{filter:none!important}
-html.lite .ic{border-radius:9px;box-shadow:0 0 4px var(--dim),0 0 15px var(--dim)}
+html.lite .ic:not(.mb){border-radius:9px;box-shadow:0 0 4px var(--dim),0 0 15px var(--dim)}
 .slice{pointer-events:none;-webkit-user-select:none;user-select:none}
 </style>
 <script>/* lite: phones, tablets, Safari and narrow windows (see the filter rule above) */
@@ -304,11 +307,11 @@ if(/^#?(home|about)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion
 
 <header class="top">
 <a class="name" href="#home" aria-label="Corporate Films, home">Corporate <br>Films</a>
-<div class="icons"><a class="bk" href="#book">Book</a><a class="ic" href="https://www.instagram.com/corporate.films/" target="_blank" rel="noopener" aria-label="Instagram, opens in a new tab"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="12"/><circle cx="24" cy="24" r="9.5"/><circle cx="35.5" cy="12.5" r="2.6" fill="currentColor" stroke="none"/></svg></a><button class="ic mb" type="button" id="mb" aria-haspopup="dialog" aria-label="Open menu"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="12"/><path d="M13 15.5h22M13 24h22M13 32.5h22"/></svg></button></div>
+<div class="icons"><a class="bk" href="#book">Book</a><a class="ic" href="https://www.instagram.com/corporate.films/" target="_blank" rel="noopener" aria-label="Instagram, opens in a new tab"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="12"/><circle cx="24" cy="24" r="9.5"/><circle cx="35.5" cy="12.5" r="2.6" fill="currentColor" stroke="none"/></svg></a><button class="ic mb" type="button" id="mb" aria-haspopup="dialog" aria-label="Open menu"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><path class="hz" d="M4 11h40M4 24h40M4 37h40"/><path d="M4 11h40M4 24h40M4 37h40"/></svg></button></div>
 <nav aria-label="Main"><a href="#music-videos">Music videos</a><a href="#reels">Reels</a><a href="#films">Films</a><a href="#commercial">Commercial</a></nav>
 </header>
 <!-- phones only: opened by the button at the top right -->
-<dialog class="mm" id="mm" aria-label="Menu" tabindex="-1" autofocus><div class="mmt"><a class="name" href="#home" aria-label="Corporate Films, home">Corporate <br>Films</a><button class="ic mb" type="button" id="mx" aria-label="Close menu"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="12"/><path d="M15.5 15.5l17 17M32.5 15.5l-17 17"/></svg></button></div>
+<dialog class="mm" id="mm" aria-label="Menu" tabindex="-1" autofocus><div class="mmt"><a class="name" href="#home" aria-label="Corporate Films, home">Corporate <br>Films</a><button class="ic mb" type="button" id="mx" aria-label="Close menu"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><path class="hz" d="M9 9l30 30M39 9l-30 30"/><path d="M9 9l30 30M39 9l-30 30"/></svg></button></div>
 <nav aria-label="Menu"><a href="#music-videos">Music videos</a><a href="#reels">Reels</a><a href="#films">Films</a><a href="#commercial">Commercial</a></nav>
 <div class="mmb"><a class="bk" href="#book">Book</a><a class="igb" href="https://www.instagram.com/corporate.films/" target="_blank" rel="noopener" aria-label="Instagram, opens in a new tab"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="12"/><circle cx="24" cy="24" r="9.5"/><circle cx="35.5" cy="12.5" r="2.6" fill="currentColor" stroke="none"/></svg>Instagram</a></div></dialog>
 <main>
