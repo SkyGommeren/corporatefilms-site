@@ -82,6 +82,12 @@ radial-gradient(9px 10px at 50% 0,var(--g) 24%,#0000) bottom/100% 10px no-repeat
 ::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{--g:#ff4a30d0}
 ::-webkit-scrollbar-corner{background:#000}
 ::-webkit-scrollbar-button{display:none}
+main,footer{overflow-x:clip}
+/* Phones ignore the styles above, so the page draws its own bar there (see script) */
+.own-bar{scrollbar-width:none}.own-bar::-webkit-scrollbar{display:none}
+.bar{display:none;position:fixed;z-index:60;top:0;right:0;width:12px;height:100%;pointer-events:none;background:linear-gradient(#ff4a3030,#ff4a3030) 5px 0/2px 100% no-repeat}
+.own-bar.can-scroll .bar{display:block}
+.bar i{position:absolute;top:0;left:4px;width:4px;background:repeating-linear-gradient(#0000 0 2px,#0004 2px 3px),var(--red);box-shadow:0 0 3px #ff4a30,0 0 10px #ff4a30b0;will-change:transform}
 
 /* Header: logo top left with the menu under it, Book and Instagram on the right */
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:1px 24px;padding:22px max(4vw,18px) 10px}
@@ -554,6 +560,14 @@ const hot=window.claude?.hot;
 f.addEventListener('input',()=>hot?.snapshot?.(()=>Object.fromEntries(new FormData(f))));
 hot?.ready?.(d=>{for(const k in d||{})if(f.elements[k])f.elements[k].value=d[k]});
 }
+
+// Scroll bar for phones and any browser that gives its own bar no room
+{const R=document.documentElement,bar=document.createElement('div'),t=bar.appendChild(document.createElement('i'));bar.className='bar';bar.setAttribute('aria-hidden','true');document.body.append(bar);
+let full=0,busy=0;
+const draw=()=>{busy=0;const H=innerHeight,L=Math.max(56,H*H/full-16);t.style.transform='translateY('+(8+Math.min(1,Math.max(0,scrollY/(full-H)))*(H-L-16))+'px)';t.style.height=L+'px'};
+const size=()=>{full=R.scrollHeight;const can=full>innerHeight+4;R.classList.toggle('can-scroll',can);if(can){if(innerWidth<=R.clientWidth)R.classList.add('own-bar');draw()}};
+addEventListener('scroll',()=>{if(!busy&&R.classList.contains('own-bar')){busy=1;requestAnimationFrame(draw)}},{passive:true});
+addEventListener('resize',size);new ResizeObserver(size).observe(document.body);size()}
 </script>
 </body>
 </html>
