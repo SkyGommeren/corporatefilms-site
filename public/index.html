@@ -126,6 +126,7 @@ h2,.name,.stat b{filter:blur(.15px)}
 .film .pic::after{content:"Watch";position:absolute;left:0;bottom:0;background:var(--bg);color:var(--c);border:2px solid var(--c);border-width:2px 2px 0 0;padding:7px 14px}
 .film h3{margin-top:16px}
 .film .by{color:var(--blue)}
+.at{display:inline-block;padding:2px 0 6px;overflow-wrap:anywhere;filter:blur(.24px)}
 .film .say{max-width:56ch}
 
 /* On set */
@@ -332,16 +333,16 @@ const videos=[
 {t:'Carbon is a Human Cat',a:'J3Mob',y:'2026',yt:'ZSXyGgDGVr4',img:'carbon',s:'Run-and-gun around Los Angeles.'},
 {t:'Before the Morning',a:'cthrurio',yt:'bNvVjUj2p58',img:'morning',s:'Over 100K views on YouTube.'}];
 // Reels: ig is the code in the Instagram link, after /reel/
-const reels=[
-{t:'Casanova',a:'Calimini',ig:'DNYjDTjJg32',img:'r-casanova'},
-{t:'Journey Skye',a:'@journey_skye',ig:'DanySR3hNVT',img:'r-journey'},
-{t:'Cartman',a:'J3Mob',ig:'DXPi95gmijT',img:'r-cartman'},
-{t:'Meet Your Family',a:'Calimini',ig:'DKkQEjHRxj3',img:'r-family'},
-{t:'U a Bad Person',a:'J3Mob',ig:'DXSwEErxroy',img:'r-person'},
-{t:'Shit Gets Ugly',a:'Journey Skye',ig:'DWoqHlLAoFD',img:'r-ugly'},
-{t:'It’s Everything',a:'Short film teaser',ig:'DbCwociP0N2',img:'r-everything'},
-{t:'Too Good For Me',a:'Lonnie, teaser',ig:'DXVSbNQDaIn',img:'r-toogood'},
-{t:'The Big Reveal',a:'thatcolorprple',ig:'DN49QCPjnFa',img:'r-reveal'}];
+const reels=[ // most viewed first (Instagram, Dec 29 2026); by is the account that posted it
+{t:'U a Bad Person',by:'j3mob',ig:'DXSwEErxroy',img:'r-person'}, // 13.9K
+{t:'Cartman',by:'j3mob',ig:'DXPi95gmijT',img:'r-cartman'}, // 12.5K
+{t:'Shit Gets Ugly',by:'journey_skye',ig:'DWoqHlLAoFD',img:'r-ugly'}, // 10.1K
+{t:'Journey Skye',by:'journey_skye',ig:'DanySR3hNVT',img:'r-journey'}, // 4,678
+{t:'It’s Everything',by:'itseverythingfilm',ig:'DbCwociP0N2',img:'r-everything',s:'Short film teaser'}, // 4,553
+{t:'The Big Reveal',by:'thatcolorprple',ig:'DN49QCPjnFa',img:'r-reveal'}, // 1,018
+{t:'Too Good For Me',by:'heylonnie',ig:'DXVSbNQDaIn',img:'r-toogood',s:'Teaser'}, // views not known yet
+{t:'Casanova',by:'calimini_',ig:'DNYjDTjJg32',img:'r-casanova'}, // views not known yet
+{t:'Meet Your Family',by:'calimini_',ig:'DKkQEjHRxj3',img:'r-family'}]; // views not known yet
 const shorts=[
 {t:'Titan',y:'2024',yt:'uS3PiGcjX74',img:'titan',s:'A bounty hunter delivers an important package.'},
 {t:'Monkey Man',y:'',yt:'g8YOJmyveqA',img:'monkey',s:''},
@@ -351,7 +352,7 @@ const $=i=>document.getElementById(i);
 const film=f=>`<a class="film ${f.w||''}" href="${f.ig?`https://www.instagram.com/reel/${f.ig}/`:`https://www.youtube.com/watch?v=${f.yt}`}"${f.ig?' target="_blank" rel="noopener"':''}><div class="box"><div class="pic"><img loading="lazy" src="${f.c?'col':'crt'}/${f.img}.webp" alt=""></div><i></i><i></i><i></i></div><h3>${f.t}</h3>${f.a||f.y?`<p class="by">${[f.a,f.y].filter(Boolean).join(', ')}</p>`:''}${f.s?`<p class="say">${f.s}</p>`:''}</a>`;
 $('videos').innerHTML=videos.map(v=>film({...v,c:1})).join('');
 $('shorts').innerHTML=shorts.map(film).join('');
-$('reelgrid').innerHTML=reels.map(film).join('');
+$('reelgrid').innerHTML=reels.map(f=>`<div>${film(f)}<a class="at" href="https://www.instagram.com/${f.by}/" target="_blank" rel="noopener">@${f.by}</a></div>`).join('');
 $('pick').innerHTML=kinds.map((k,i)=>`<label><input type="radio" id="k${i}" name="kind" value="${k}"${i?'':' checked'}><span>${k}</span></label>`).join('');
 const f=$('order');
 const text=()=>{const d=Object.fromEntries(new FormData(f));return [`Hi Corporate Films, I'd like a quote for a shoot.`,`Artist: ${d.artist}`,`Type: ${d.kind}`,d.song&&`Project: ${d.song}`,d.when&&`Shoot date: ${d.when}`,d.link&&`Track: ${d.link}`,d.idea&&`Idea: ${d.idea}`].filter(Boolean).join('\n')};
