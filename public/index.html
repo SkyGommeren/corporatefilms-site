@@ -258,6 +258,9 @@ footer a{padding:6px 0}
 
 /* Pointing at anything clickable: it stutters on like a fluorescent tube, then stays lit with a glow */
 /* half as deep, for the thumbnails */
+/* switching on: wide swings that climb as they go, then smaller and smaller dips until it holds */
+@keyframes ignite{0%{opacity:0}7%{opacity:.3}11%{opacity:.04}19%{opacity:.52}24%{opacity:.12}33%{opacity:.76}39%{opacity:.36}48%{opacity:.92}54%{opacity:.64}63%{opacity:.98}69%{opacity:.82}77%{opacity:1}83%{opacity:.92}90%{opacity:1}95%{opacity:.97}100%{opacity:1}}
+.tag.on{animation:ignite 1.5s ease-in-out both}
 @keyframes tubelow{0%{opacity:0.675}14%{opacity:0.961}25%{opacity:0.753}40%{opacity:0.987}53%{opacity:0.87}67%{opacity:1}79%{opacity:0.948}90%{opacity:1}95%{opacity:0.987}100%{opacity:1}}
 @keyframes tube{0%{opacity:0.512}14%{opacity:0.935}25%{opacity:0.61}40%{opacity:0.98}53%{opacity:0.792}67%{opacity:1}79%{opacity:0.915}90%{opacity:1}95%{opacity:0.974}100%{opacity:1}}
 /* a tube that struggles to start, then settles */
@@ -613,10 +616,8 @@ if(boot.contains('boot')){box.classList.add('wait');loadLive(3000);
 const home=document.querySelector('[data-view=home]'),foot=document.querySelector('footer'),q=e=>[...e.querySelectorAll(':scope>*')];
 const say=home.querySelector('.say'),stats=home.querySelector('.stats'),crew=home.querySelector('.team .in>div:last-child');
 const jobs=new Map([[say,()=>glitch(say,q(say),2100)],[stats,()=>glitch(stats,q(stats))],[crew,()=>glitch(crew,[crew.querySelector('h2'),...q(crew.querySelector('.who'))])],[foot,()=>glitch(foot,q(foot))]]);
-// name labels: hidden until their photo has cleared, then they build up dot by dot through 16 masks
-const masks=[];const label=t=>{if(!masks.length)for(let k=1;k<16;k++){const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');for(let q=0;q<16;q++)if(B[q]*16<k)x.fillRect(q%4*2,(q>>2)*2,2,2);masks.push('url('+c.toDataURL()+')')}
-const put=m=>{t.style.webkitMaskImage=t.style.maskImage=m};t.style.webkitMaskSize=t.style.maskSize='8px 8px';put(masks[0]);t.style.visibility='';
-play(p=>put(masks[Math.min(14,p*15|0)]),()=>['mask-image','-webkit-mask-image','mask-size','-webkit-mask-size'].forEach(k=>t.style.removeProperty(k)),1100,24)};
+// name labels: hidden until their photo has cleared, then they flicker on like a tube warming up (see @keyframes ignite)
+const label=t=>{t.style.visibility='';t.classList.add('on');t.addEventListener('animationend',()=>t.classList.remove('on'),{once:true})};
 home.querySelectorAll('.pic').forEach(e=>{const t=e.querySelector('.tag');if(t)t.style.visibility='hidden';jobs.set(e,()=>{load(e,e.closest('.about')?3150:2100);if(t)setTimeout(()=>label(t),2000)})});
 const start=e=>{const j=jobs.get(e);if(!j||document.body.classList.contains('inner'))return;jobs.delete(e);seen.unobserve(e);end.unobserve(e);(e.closest('.band')||e).classList.remove('dark');j()};
 // nothing below the reel starts until the visitor actually scrolls, even if it is already on screen
