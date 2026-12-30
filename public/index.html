@@ -66,7 +66,7 @@ p,li,.stat span,.by,.addr,footer a,footer span,input,textarea,.cal button,.cal .
 h2,.name,.stat b{filter:blur(.15px)}
 .say>p,.film p,.room p,.who p,.who a,.serv li,.book p,.stat span,footer span,footer a,.cal{filter:blur(.24px)}
 .film p a,.who p a,.book p a,label .pick span,.pick label{filter:none}
-.box::before{filter:blur(.2px) brightness(1.04)}.box i{filter:blur(.6px)}
+
 .ic svg{filter:blur(.12px)}
 
 /* Header: logo top left with the menu under it, Book and Instagram on the right */
@@ -119,9 +119,9 @@ h2,.name,.stat b{filter:blur(.15px)}
 .film{display:block;text-decoration:none;color:var(--text);--c:var(--red)}
 .box{position:relative}
 .box::before{content:"";position:absolute;inset:0;translate:18px -18px;border:2px solid var(--c)}
-.box i{position:absolute;width:3px;height:3px;color:var(--c);background:currentColor;box-shadow:0 0 0 .5px,1.5px -1.5px 0 .5px,3px -3px 0 .5px,4.5px -4.5px 0 .5px,6px -6px 0 .5px,7.5px -7.5px 0 .5px,9px -9px 0 .5px,10.5px -10.5px 0 .5px,12px -12px 0 .5px,13.5px -13.5px 0 .5px,15px -15px 0 .5px}
-/* stepped corners, fine enough that the tube blur turns them into a soft diagonal */
-.box i:nth-of-type(1){left:0;top:-3px}.box i:nth-of-type(2){left:100%;top:-3px}.box i:nth-of-type(3){left:100%;top:calc(100% - 3px)}
+.box i{position:absolute;width:25.46px;height:2px;margin-top:-1px;color:var(--c);background:currentColor;transform-origin:0 50%;rotate:-45deg;box-shadow:0 0 3px var(--dim),0 0 14px var(--dim)}
+/* edges of the box: same 2px stroke, from the middle of one corner to the middle of the other */
+.box i:nth-of-type(1){left:1px;top:1px}.box i:nth-of-type(2){left:calc(100% - 1px);top:1px}.box i:nth-of-type(3){left:calc(100% - 1px);top:calc(100% - 1px)}
 .box .pic{position:relative;border:2px solid var(--c);overflow:hidden}
 .film .pic::after{content:"Watch";position:absolute;left:0;bottom:0;background:var(--bg);color:var(--c);border:2px solid var(--c);border-width:2px 2px 0 0;padding:7px 14px}
 .film h3{margin-top:16px}
