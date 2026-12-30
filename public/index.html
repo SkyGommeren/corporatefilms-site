@@ -144,7 +144,6 @@ figcaption{margin-top:10px;color:var(--green)}
 .three .pic{aspect-ratio:1.78}
 /* music videos: two across, all the same size, always in color (films too) */
 @media(min-width:761px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.two .film:first-child img{object-position:50% 45%}
 @media(max-width:760px){.three{grid-template-columns:minmax(0,1fr)}.three.tall{grid-template-columns:repeat(2,minmax(0,1fr))}.tall h3{font-size:14px}}
 
 @media(min-width:761px){.three.tall{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -327,12 +326,12 @@ if(/^#?(home|about)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion
 {
 // Edit here: add a film by copying a line. yt is the code at the end of the YouTube link.
 const videos=[
-{t:'Replace Me',a:'Lonnie',y:'2026',yt:'rfGClhGrau0',img:'office-set',s:'A noir detective story.'},
+{t:'Replace Me',a:'Lonnie',y:'2026',yt:'rfGClhGrau0',img:'replace-title',s:'A noir detective story.'},
+{t:'Before the Morning',a:'cthrurio',yt:'bNvVjUj2p58',img:'morning',s:'Over 100K views on YouTube.'},
 {t:'Life Is Not Fair',a:'J3Mob',y:'2024',yt:'dxYhDeRsrP0',img:'life',s:'Hyperpop rap and a lot of haze.'},
 {t:'Too Good For Me',a:'Lonnie',y:'2026',yt:'AibpK73T4PI',img:'too-good',s:'Inspired by David Fincher.'},
-{t:'Cherry Blossom',a:'The Ionics',y:'2026',yt:'-KTSIvZ-t2g',img:'cherry',s:'Indie rock on a hillside in Bakersfield.'},
 {t:'Carbon is a Human Cat',a:'J3Mob',y:'2026',yt:'ZSXyGgDGVr4',img:'carbon',s:'Run-and-gun around Los Angeles.'},
-{t:'Before the Morning',a:'cthrurio',yt:'bNvVjUj2p58',img:'morning',s:'Over 100K views on YouTube.'}];
+{t:'Cherry Blossom',a:'The Ionics',y:'2026',yt:'-KTSIvZ-t2g',img:'cherry',s:'Indie rock on a hillside in Bakersfield.'}];
 // Reels: ig is the code in the Instagram link, after /reel/
 const reels=[ // most viewed first (Instagram, Dec 29 2026); by is the account that posted it
 {t:'U a Bad Person',by:'j3mob',ig:'DXSwEErxroy',img:'r-person'}, // 13.9K
