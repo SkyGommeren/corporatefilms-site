@@ -27,6 +27,7 @@ body:not(.inner) .wait,html.boot .top>*,html.boot .reel img{opacity:0!important}
 body:not(.inner) .band.dark,body:not(.inner) footer.dark{border-color:#0000;box-shadow:none}
 .band,footer{transition:border-color .6s}
 .reel canvas.load{z-index:1!important}
+.reel canvas.edge{position:absolute;left:0;top:0;z-index:2;image-rendering:pixelated;pointer-events:none}
 canvas.load{position:absolute;inset:0;z-index:3;width:100%;height:100%;image-rendering:pixelated;filter:blur(.35px);pointer-events:none}
 /* no text cursor when clicking around the page, only in the boxes people type in */
 html{caret-color:transparent}input:not([readonly]),textarea{caret-color:var(--green)}
@@ -72,7 +73,7 @@ h2,.name,.stat b{filter:blur(.15px)}
 /* Scroll bar: a glowing red tube on black. The glow is painted inside the thumb because browsers clip shadows there */
 @supports not selector(::-webkit-scrollbar){html{scrollbar-color:var(--red) #000}}
 ::-webkit-scrollbar{width:18px;height:18px;background:#000}
-::-webkit-scrollbar-track{background:linear-gradient(#ff4a3030,#ff4a3030) center/2px 100% no-repeat #000}
+::-webkit-scrollbar-track{background:#000}
 ::-webkit-scrollbar-thumb{--g:#ff4a3085;min-height:70px;background:
 repeating-linear-gradient(#0000 0 2px,#0004 2px 3px),
 linear-gradient(var(--red),var(--red)) center/6px calc(100% - 20px) no-repeat,
@@ -101,7 +102,7 @@ html:has(.mm[open]){overflow:hidden}
 @media(min-width:761px){.mm[open]{display:none}}
 /* Phones ignore the styles above, so the page draws its own bar there (see script) */
 .own-bar{scrollbar-width:none}.own-bar::-webkit-scrollbar{display:none}
-.bar{display:none;position:fixed;z-index:60;top:0;right:0;width:12px;height:100%;pointer-events:none;background:linear-gradient(#ff4a3030,#ff4a3030) 5px 0/2px 100% no-repeat}
+.bar{display:none;position:fixed;z-index:60;top:0;right:0;width:12px;height:100%;pointer-events:none}
 .own-bar.can-scroll .bar{display:block}
 .bar i{position:absolute;top:0;left:4px;width:4px;background:repeating-linear-gradient(#0000 0 2px,#0004 2px 3px),var(--red);box-shadow:0 0 3px #ff4a30,0 0 10px #ff4a30b0;will-change:transform}
 
@@ -125,7 +126,7 @@ html:has(.mm[open]){overflow:hidden}
 .top{position:absolute;z-index:2;top:0;left:0;right:0}
 .inner .top{position:static}
 @media(max-width:760px){.top{position:static}.reel::after{display:none}}
-.reel{position:relative;aspect-ratio:16/9;overflow:hidden}
+.reel{position:relative;isolation:isolate;aspect-ratio:16/9;overflow:hidden}
 .reel::after{content:"";position:absolute;z-index:1;inset:0 0 auto;height:min(230px,34%);background:linear-gradient(#000d,#0009 45%,#0000)}
 /* the still covers YouTube's buttons and title, then fades away */
 .reel img{transition:opacity .9s;z-index:1}
@@ -458,6 +459,15 @@ const run=()=>document.body.classList.contains('inner')||document.hidden||!shown
 run();addEventListener('hashchange',run);document.addEventListener('visibilitychange',run);$('mm').addEventListener('close',run);$('mb').addEventListener('click',()=>setTimeout(run));
 // no point playing it once it has scrolled away
 if('IntersectionObserver' in window)new IntersectionObserver(l=>{shown=l.at(-1).isIntersecting;run()}).observe(box)}
+// dotted vignette over the reel: the middle 60% stays clear, then black dots thicken until the edges are solid
+{const c=document.createElement('canvas'),x=c.getContext('2d');c.className='edge';c.setAttribute('aria-hidden','true');box.append(c);
+let B=[0];for(let n=1;n<8;n*=2){const m=[];for(let y=0;y<n*2;y++)for(let X=0;X<n*2;X++)m.push(4*B[y%n*n+X%n]+[0,2,3,1][(y>=n)*2+(X>=n)]);B=m}
+let was='';const draw=()=>{const w=box.clientWidth,h=box.clientHeight,k=w+'x'+h;if(!w||k===was)return;was=k;
+const px=w>1500?3:2,W=c.width=Math.ceil(w/px),H=c.height=Math.ceil(h/px),d=x.createImageData(W,H),o=d.data;c.style.width=W*px+'px';c.style.height=H*px+'px';
+for(let y=0,i=0;y<H;y++)for(let X=0;X<W;X++,i+=4){const u=Math.abs(2*(X+.5)/W-1),v=Math.abs(2*(y+.5)/H-1),r=(u**4.5+v**4.5)**(1/4.5),t=Math.min(1,Math.max(0,(r-.6)/.4)),e=t**1.35;
+if(e*1.02>(B[(y&7)*8+(X&7)]+.5)/64){o[i]=o[i+1]=o[i+2]=3;o[i+3]=255}}
+x.putImageData(d,0,0)};
+draw();'ResizeObserver' in window?new ResizeObserver(draw).observe(box):addEventListener('resize',draw)}
 document.querySelectorAll('[data-empty]').forEach(e=>{const t=e.textContent;e.innerHTML=Array(+e.dataset.empty).fill(`<div class="box empty"><div class="pic">${t}</div><i></i><i></i><i></i></div>`).join('')});
 
 $('send').addEventListener('click',e=>{if(!f.reportValidity()){e.preventDefault();return}
