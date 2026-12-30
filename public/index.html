@@ -148,14 +148,12 @@ html:has(.mm[open]){overflow:hidden}
 .page{padding:clamp(48px,6vw,80px) max(5vw,18px) clamp(64px,8vw,112px);min-height:86svh}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
-.under{display:none}
-@media(max-width:760px){body:not(.inner) header .bk,header.top nav{display:none}
-.top.under{display:flex;flex-direction:column;align-items:stretch;padding-top:26px;padding-bottom:44px}.under .bk{height:78px;justify-content:center;font-size:34px;padding:2px 0 0;border-width:3px;box-shadow:0 0 5px var(--dim),0 0 22px var(--dim)}.under .bk::before{content:none}}
+@media(max-width:760px){body:not(.inner) header .bk{display:none}}
 @media(max-width:760px){.top{row-gap:1px}.top nav{margin-top:-5px}.name{font-size:min(22px,5.6vw);transform:translate(-.4px,.5px)}.name br{display:inline}.top nav{justify-content:space-between;gap:0}.top nav a{font-size:clamp(9.5px,2.85vw,13px);padding:14px 0 11px}
 @media(max-width:760px){
 body{--lg:min(64px,calc((100vw - 48px - max(8vw,36px))/8.7));
-/* the video fills the first screen under the logo */
---rh:max(56.25vw,calc(100svh - 32px - 2*var(--lg)))}body .reel{aspect-ratio:auto;height:var(--rh)}body:not(.inner) .name{font-size:var(--lg);white-space:nowrap}body:not(.inner) header.top{column-gap:12px}}
+/* the video fills the first screen under the logo and menu row */
+--rh:max(56.25vw,calc(100svh - 53px - clamp(9.5px,2.85vw,13px) - 2*var(--lg)))}body .reel{aspect-ratio:auto;height:var(--rh)}body:not(.inner) .name{font-size:var(--lg);white-space:nowrap}body:not(.inner) header.top{column-gap:12px}}
 .about .in{grid-template-columns:minmax(0,1fr)}.about .stats{grid-template-columns:minmax(0,1fr)}}
 
 /* Films, each drawn as a wireframe box */
@@ -310,8 +308,6 @@ if(/^#?(home|about)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion
 <main>
 <section class="reel" id="reel" aria-label="Reel: Carbon is a Human Cat, J3Mob"><picture><source media="(prefers-reduced-motion:reduce)" srcset="reel-still.jpg"><img src="reel-start.jpg" alt=""></picture></section>
 <div data-view="home">
-<!-- phones only: on the home page Book sits under the video; the pages are in the menu button -->
-<div class="top under"><a class="bk" href="#book">Book</a></div>
 <h1 class="sr">Corporate Films, music videos in Los Angeles</h1>
 <section class="band about" id="about"><div class="in">
 <div class="say"><h2>About Corporate Films</h2>
@@ -575,7 +571,7 @@ tearMenu=nav=>glitch(nav,[...nav.children],700,.11,.3);
 // behind them the reel plays from the start while its dots clear over 3 s
 const boot=document.documentElement.classList;
 if(boot.contains('boot')){box.classList.add('wait');loadLive(3000);
-[['.name',1000],['.top nav',2000],['.icons',3000],['.under .bk',3000]].forEach(([sel,len])=>{const e=document.querySelector(sel);if(!e.offsetWidth)return;glitch(e,e.matches('a')?[e]:[...e.children],len,.11,0)});boot.remove('boot')}
+[['.name',1000],['.top nav',2000],['.icons',3000]].forEach(([sel,len])=>{const e=document.querySelector(sel);if(!e.offsetWidth)return;glitch(e,e.matches('a')?[e]:[...e.children],len,.11,0)});boot.remove('boot')}
 
 const home=document.querySelector('[data-view=home]'),foot=document.querySelector('footer'),q=e=>[...e.querySelectorAll(':scope>*')];
 const say=home.querySelector('.say'),stats=home.querySelector('.stats'),crew=home.querySelector('.team .in>div:last-child');
