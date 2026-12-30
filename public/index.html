@@ -396,11 +396,12 @@ document.addEventListener('focusin',e=>{if(!e.target.closest('.when'))close()})}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash===location.hash){e.preventDefault();go()}});
 
 // The reel: a muted, looping file beside this page (a lighter one on phones). reel-start.jpg is its first frame, shown until it plays.
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,box=$('reel');let reel=null;
-if(!calm){reel=document.createElement('video');Object.assign(reel,{muted:true,defaultMuted:true,loop:true,playsInline:true,autoplay:true,preload:'auto',disablePictureInPicture:true,tabIndex:-1});reel.setAttribute('muted','');reel.setAttribute('aria-hidden','true');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,box=$('reel');let reel=null,held=!calm&&'IntersectionObserver' in window&&document.documentElement.classList.contains('boot'),release=()=>{};
+if(!calm){reel=document.createElement('video');Object.assign(reel,{muted:true,defaultMuted:true,loop:true,playsInline:true,autoplay:!held,preload:'auto',disablePictureInPicture:true,tabIndex:-1});reel.setAttribute('muted','');reel.setAttribute('aria-hidden','true');
 reel.addEventListener('playing',()=>box.classList.add('on'));reel.src=innerWidth<=760?'reel-small.mp4':'reel.mp4';box.append(reel);
-const run=()=>document.body.classList.contains('inner')||document.hidden?reel.pause():reel.play().catch(()=>{});
-run();addEventListener('hashchange',run);document.addEventListener('visibilitychange',run)}
+// on opening, the reel waits on its first frame until the dots have half cleared (see loadLive)
+const run=()=>held?0:document.body.classList.contains('inner')||document.hidden?reel.pause():reel.play().catch(()=>{});
+release=()=>{if(held){held=false;run()}};run();addEventListener('hashchange',run);document.addEventListener('visibilitychange',run)}
 document.querySelectorAll('[data-empty]').forEach(e=>{const t=e.textContent;e.innerHTML=Array(+e.dataset.empty).fill(`<div class="box empty"><div class="pic">${t}</div><i></i><i></i><i></i></div>`).join('')});
 
 $('send').addEventListener('click',e=>{if(!f.reportValidity()){e.preventDefault();return}
@@ -463,14 +464,14 @@ try{for(let N=5;N<W;N*=2)levels.push(level(N));levels.push(level(W));frame(0)}ca
 pic.append(c);pic.classList.remove('wait');play(frame,()=>c.remove(),len,42)};
 img.complete&&img.naturalWidth?go():(img.addEventListener('load',go,{once:true}),img.addEventListener('error',()=>pic.classList.remove('wait'),{once:true}))};
 
-// the same dots, drawn live over the reel while it is already playing
-const loadLive=len=>{const img=box.querySelector('img'),begin=()=>{
+// the same dots over the reel: the first part plays on its first frame during the pause, then the reel starts and the rest clears over it
+const loadLive=(pause,clear)=>{const total=pause+clear,part=.4;const img=box.querySelector('img'),begin=()=>{
 const px=box.clientWidth>1500?3:2,W=Math.round(box.clientWidth/px),H=Math.round(box.clientHeight/px),n=W*H,c=document.createElement('canvas');c.className='load';c.width=W;c.height=H;
 const x=c.getContext('2d'),out=x.createImageData(W,H),o=out.data,cv=(w,h,read)=>{const e=document.createElement('canvas');e.width=w;e.height=h;const k=e.getContext('2d',read?{willReadFrequently:true}:{});k.imageSmoothingQuality='high';return[e,k]};
 const steps=[];for(let N=5;N<W;N*=2)steps.push(N);steps.push(W);const [,w]=cv(W,H,true),small=steps.map(N=>cv(N,Math.max(2,Math.round(N*H/W))));
 const bay=new Float32Array(n);for(let q=0;q<n;q++)bay[q]=B[((q/W|0)&3)*4+(q%W&3)];
 const ease=v=>v*v*(3-2*v);let lo=-1,hi=0;
-const frame=p=>{const src=reel.readyState>=2?reel:img,at=clamp(p/.85)*(steps.length-1),j=Math.min(steps.length-2,at|0),f=at-j;
+const frame=whole=>{const ms=whole*total,p=ms<pause?part*ms/pause:part+(1-part)*(ms-pause)/clear;if(ms>=pause)release();const src=reel.readyState>=2?reel:img,at=clamp(p/.85)*(steps.length-1),j=Math.min(steps.length-2,at|0),f=at-j;
 // shrink the current picture in halves to the two nearest blur levels, then blend them
 const put=(k,al)=>{let from=src;for(let m=steps.length-2;m>=k;m--){const[e,g]=small[m];g.drawImage(from,0,0,e.width,e.height);from=e}
 for(let m=k+1;m<Math.min(k+3,steps.length-1);m++){const[e,g]=small[m];g.drawImage(from,0,0,e.width,e.height);from=e}
@@ -481,14 +482,14 @@ const t=d.length/16;let a=0,l=0,u=255;for(;l<255&&(a+=h[l])<t*.08;l++);for(a=0;u
 const dots=1-ease(clamp((p-.55)/.42)),A=255*(1-ease(clamp((p-.86)/.14))),up=.75*dots,down=1-.62*dots,z=1/(hi-lo);
 for(let q=0,i=0;q<n;q++,i+=4){const R=d[i],G=d[i+1],L=d[i+2];let v=((R*77+G*150+L*29)/256-lo)*z;v=v<0?0:v>1?1:v;const e=v>bay[q]?1+up*(1-v):down;o[i]=R*e;o[i+1]=G*e;o[i+2]=L*e;o[i+3]=A}
 x.putImageData(out,0,0)};
-try{frame(0)}catch{box.classList.remove('wait');return}
-box.append(c);box.classList.remove('wait');play(frame,()=>c.remove(),len,42)};
-reel.readyState>=2||img.complete&&img.naturalWidth?begin():img.addEventListener('load',begin,{once:true})};
+try{frame(0)}catch{box.classList.remove('wait');release();return}
+box.append(c);box.classList.remove('wait');play(frame,()=>{release();c.remove()},total,42)};
+reel.readyState>=2||img.complete&&img.naturalWidth?begin():(img.addEventListener('load',begin,{once:true}),img.addEventListener('error',()=>{box.classList.remove('wait');release()},{once:true}))};
 
 // opening: everything starts tearing at once; the logo settles at 1 s, the menu at 2 s, Book and Instagram at 3 s.
-// behind them the reel plays from the first moment and sharpens out of its dots over 2 s
+// behind them the reel holds in blurry dots for 4 s, then plays and clears over 2 s
 const boot=document.documentElement.classList;
-if(boot.contains('boot')){box.classList.add('wait');loadLive(2000);
+if(boot.contains('boot')){box.classList.add('wait');loadLive(4000,2000);
 [['.name',1000],['.top nav',2000],['.icons',3000]].forEach(([sel,len])=>{const e=document.querySelector(sel);glitch(e,sel==='.name'?[e]:[...e.children],len,.11,0)});boot.remove('boot')}
 
 const home=document.querySelector('[data-view=home]'),foot=document.querySelector('footer'),q=e=>[...e.querySelectorAll(':scope>*')];
