@@ -399,7 +399,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 // The reel: a muted, looping file beside this page (a lighter one on phones). reel-start.jpg is its first frame, shown until it plays.
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,box=$('reel');let reel=null,held=!calm&&'IntersectionObserver' in window&&document.documentElement.classList.contains('boot'),release=()=>{};
 if(!calm){reel=document.createElement('video');Object.assign(reel,{muted:true,defaultMuted:true,loop:true,playsInline:true,autoplay:!held,preload:'auto',disablePictureInPicture:true,tabIndex:-1});reel.setAttribute('muted','');reel.setAttribute('aria-hidden','true');
-reel.addEventListener('playing',()=>box.classList.add('on'));reel.src=innerWidth<=760?'reel-small.mp4':'reel.mp4';box.append(reel);
+reel.addEventListener('playing',()=>box.classList.add('on'));reel.src=innerWidth<=760?'reel-small-2.mp4':'reel-2.mp4';box.append(reel);
 // on opening, the reel waits on its first frame until the dots have half cleared (see loadLive)
 const run=()=>held?0:document.body.classList.contains('inner')||document.hidden?reel.pause():reel.play().catch(()=>{});
 release=()=>{if(held){held=false;run()}};run();addEventListener('hashchange',run);document.addEventListener('visibilitychange',run)}
