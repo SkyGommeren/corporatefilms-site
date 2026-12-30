@@ -181,7 +181,7 @@ figcaption{margin-top:10px;color:var(--green)}
 .set .pic{height:clamp(180px,27vw,350px)}
 @media(max-width:760px){.room .head,.pair{grid-template-columns:minmax(0,1fr)}.pair .pic{height:auto;aspect-ratio:1.5}.set{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.set figure:last-child{grid-column:span 2}.set .pic{height:52vw}}
 .talls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,2vw,28px);margin-top:clamp(28px,4vw,48px)}.talls figure{grid-column:span 2}.talls .pic{aspect-ratio:.8}.talls .w{grid-column:span 3}.talls .w .pic{aspect-ratio:1.25}.talls .w img{object-position:50% var(--y,50%)}.talls .wide{grid-column:span 4;display:flex;flex-direction:column}.talls .wide .pic{position:relative;flex:1;aspect-ratio:auto}.talls .wide img{position:absolute;inset:0;object-position:50% 25%}.talls .full{grid-column:1/-1}.talls .full .pic{aspect-ratio:1.8}.talls .full img{object-position:50% var(--y,45%)}
-@media(max-width:760px){.talls{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense}.talls figure{grid-column:auto}.talls .w{grid-column:span 2}.talls .full{grid-column:1/-1}.talls .full .pic{aspect-ratio:1.5}.talls .wide{grid-column:1/-1}.talls .wide .pic{flex:none;aspect-ratio:1.33}.talls .half{grid-column:auto}.talls .half .pic{aspect-ratio:.8}}
+@media(max-width:760px){.talls{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense}.talls figure{grid-column:auto}.talls .w{grid-column:span 2}.talls .full{grid-column:1/-1}.talls .full .pic{aspect-ratio:1.5}.talls .wide{grid-column:1/-1}.talls .wide .pic{flex:none;aspect-ratio:1.33}}
 
 /* Short films */
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px clamp(34px,3.4vw,46px);margin-top:48px;padding-right:18px}
@@ -356,9 +356,9 @@ if(/^#?(home|about)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion
 </div>
 <div class="talls">
 <figure class="full" style="--y:95%"><div class="pic"><img loading="lazy" src="col/roof.webp" alt="Three crew members on a roof at night with a cinema camera, a tripod held down by sandbags and a plastic chair"></div><figcaption>On the roof</figcaption></figure>
+<figure><div class="pic"><img loading="lazy" src="col/roof-camera.webp" alt="An operator at a strapped-down camera on a roof at night, with crew and an actor on the driveway below"></div><figcaption>Shooting from the roof</figcaption></figure>
 <figure><div class="pic"><img loading="lazy" src="col/street.webp" alt="Three crew members on a curb at night around a cinema camera on a tripod, with a donut shop across the street"></div><figcaption>Between setups</figcaption></figure>
 <figure><div class="pic"><img loading="lazy" src="col/prop-body.webp" alt="A crew member in blue gloves laughing behind a fake torso prop with rubber organs, laid on a moving blanket"></div><figcaption>Practical effects</figcaption></figure>
-<figure><div class="pic"><img loading="lazy" src="col/fully-rigged.webp" alt="A camera operator in sunglasses on an apple box behind a rigged cinema camera, with red circles pointing out a beer bottle clamped to the tripod"></div><figcaption>Fully rigged</figcaption></figure>
 <figure class="w"><div class="pic"><img loading="lazy" src="col/bedroom.webp" alt="A crew adjusting a camera, a slate and a curtained bed on a gothic bedroom set"></div><figcaption>Dressing the bedroom set</figcaption></figure>
 <figure class="w"><div class="pic"><img loading="lazy" src="col/night.webp" alt="An operator with a cinema camera on his shoulder, facing a lit house and a large light across a street at night"></div><figcaption>Night exterior</figcaption></figure>
 <figure class="full"><div class="pic"><img loading="lazy" src="col/doorway.webp" alt="A crew member in a doorway at night wearing a red headlamp, the house around him lit blue"></div><figcaption>Lit for night</figcaption></figure>
@@ -368,8 +368,9 @@ if(/^#?(home|about)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion
 <figure class="full" style="--y:20%"><div class="pic"><img loading="lazy" src="col/blue-light.webp" alt="Two crew members in headsets working around a light stand in deep blue light, a tennis ball on the end of its arm"></div><figcaption>Shaping the light</figcaption></figure>
 <figure class="wide"><div class="pic"><img loading="lazy" src="col/hillside.webp" alt="A camera operator in a red beanie crouched in tall grass over a rigged camera on a wooden apple box"></div><figcaption>Apple box, tall grass</figcaption></figure>
 <figure><div class="pic"><img loading="lazy" src="col/rigging-light.webp" alt="A crew member in a headset on a ladder, holding a light stand in a dark room, seen between two people in the foreground"></div><figcaption>Setting the stand</figcaption></figure>
-<figure class="w half" style="--y:24%"><div class="pic"><img loading="lazy" src="col/camera-build.webp" alt="A cinema camera with a matte box, side grip and monitor, built up on a short tripod on a white table"></div><figcaption>Camera build</figcaption></figure>
-<figure class="w" style="--y:4%"><div class="pic"><img loading="lazy" src="col/festival.webp" alt="Two crew members in sunglasses and festival passes in front of the TCM Classic Film Festival backdrop"></div><figcaption>TCM Classic Film Festival</figcaption></figure>
+<figure><div class="pic"><img loading="lazy" src="col/fully-rigged.webp" alt="A camera operator in sunglasses on an apple box behind a rigged cinema camera, with red circles pointing out a beer bottle clamped to the tripod"></div><figcaption>Fully rigged</figcaption></figure>
+<figure><div class="pic"><img loading="lazy" src="col/camera-build.webp" alt="A cinema camera with a matte box, side grip and monitor, built up on a short tripod on a white table"></div><figcaption>Camera build</figcaption></figure>
+<figure><div class="pic"><img loading="lazy" src="col/festival.webp" alt="Two crew members in sunglasses and festival passes in front of the TCM Classic Film Festival backdrop"></div><figcaption>TCM Classic Film Festival</figcaption></figure>
 </div>
 </div></section>
 <section class="page book" data-view="book" hidden><div class="in">
