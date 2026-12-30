@@ -83,6 +83,22 @@ radial-gradient(9px 10px at 50% 0,var(--g) 24%,#0000) bottom/100% 10px no-repeat
 ::-webkit-scrollbar-corner{background:#000}
 ::-webkit-scrollbar-button{display:none}
 html.lite{overflow-x:clip}html.lite body{position:relative}
+/* Phone menu: full screen, over everything */
+.icons .mb{display:none}.mb{padding:0;border:0;background:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mm{position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;border:0;box-sizing:border-box;padding:22px max(4vw,18px) max(22px,env(safe-area-inset-bottom));background:repeating-linear-gradient(#0000,#00000026 2px,#0000 4px),#030303;color:var(--red);overflow:auto;overflow-x:clip;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+.mm[open]{display:flex;flex-direction:column}.mm::backdrop{background:#030303}
+.mm::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000,#00000026 2px,#0000 4px)}
+.mmt{display:flex;justify-content:space-between;align-items:start}.mmt .mb{display:block;margin-top:4px}.mmt .name{font-size:var(--lg);white-space:nowrap}
+.mm nav{position:relative;display:flex;flex-direction:column;align-items:flex-start;margin:clamp(18px,6svh,64px) 0 auto}
+.mm nav a,.igb{font-family:var(--show);text-transform:uppercase;letter-spacing:-.01em;line-height:1;color:var(--red);text-decoration:none;white-space:nowrap;text-shadow:0 0 1px #ff4a3080,0 0 7px #ff4a30b0,0 0 20px #ff3a2080}
+.mm nav a{position:relative;font-size:min(8.7vw,58px);padding:clamp(9px,1.9svh,18px) 0}
+.mm nav a[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:3px;background:currentColor;box-shadow:0 0 7px #ff4a30}
+.mm nav a:active,.igb:active{color:#fff6f2}
+.mmb{display:grid;gap:14px;padding-top:26px}.mm .bk,.igb{height:72px;justify-content:center;font-size:30px;padding:2px 0 0;border:3px solid var(--red);box-shadow:0 0 5px var(--dim),0 0 22px var(--dim)}
+.igb{box-sizing:border-box;display:flex;align-items:center;gap:14px;height:58px;font-size:19px;border-width:2px}.igb svg{width:27px;height:27px;flex:none;filter:drop-shadow(0 0 4px #ff4a3090)}
+html:has(.mm[open]){overflow:hidden}
+@media(max-width:760px){.icons a.ic{display:none}.icons .mb{display:block}}
+@media(min-width:761px){.mm[open]{display:none}}
 /* Phones ignore the styles above, so the page draws its own bar there (see script) */
 .own-bar{scrollbar-width:none}.own-bar::-webkit-scrollbar{display:none}
 .bar{display:none;position:fixed;z-index:60;top:0;right:0;width:12px;height:100%;pointer-events:none;background:linear-gradient(#ff4a3030,#ff4a3030) 5px 0/2px 100% no-repeat}
@@ -284,9 +300,13 @@ if(/^#?(home|about)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion
 
 <header class="top">
 <a class="name" href="#home" aria-label="Corporate Films, home">Corporate <br>Films</a>
-<div class="icons"><a class="bk" href="#book">Book</a><a class="ic" href="https://www.instagram.com/corporate.films/" target="_blank" rel="noopener" aria-label="Instagram, opens in a new tab"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="12"/><circle cx="24" cy="24" r="9.5"/><circle cx="35.5" cy="12.5" r="2.6" fill="currentColor" stroke="none"/></svg></a></div>
+<div class="icons"><a class="bk" href="#book">Book</a><a class="ic" href="https://www.instagram.com/corporate.films/" target="_blank" rel="noopener" aria-label="Instagram, opens in a new tab"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="12"/><circle cx="24" cy="24" r="9.5"/><circle cx="35.5" cy="12.5" r="2.6" fill="currentColor" stroke="none"/></svg></a><button class="ic mb" type="button" id="mb" aria-haspopup="dialog" aria-label="Open menu"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="12"/><path d="M13 15.5h22M13 24h22M13 32.5h22"/></svg></button></div>
 <nav aria-label="Main"><a href="#music-videos">Music videos</a><a href="#reels">Reels</a><a href="#films">Films</a><a href="#commercial">Commercial</a></nav>
 </header>
+<!-- phones only: opened by the button at the top right -->
+<dialog class="mm" id="mm" aria-label="Menu"><div class="mmt"><a class="name" href="#home" aria-label="Corporate Films, home">Corporate <br>Films</a><button class="ic mb" type="button" id="mx" aria-label="Close menu"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="12"/><path d="M15.5 15.5l17 17M32.5 15.5l-17 17"/></svg></button></div>
+<nav aria-label="Menu"><a href="#music-videos">Music videos</a><a href="#reels">Reels</a><a href="#films">Films</a><a href="#commercial">Commercial</a></nav>
+<div class="mmb"><a class="bk" href="#book">Book</a><a class="igb" href="https://www.instagram.com/corporate.films/" target="_blank" rel="noopener" aria-label="Instagram, opens in a new tab"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="12"/><circle cx="24" cy="24" r="9.5"/><circle cx="35.5" cy="12.5" r="2.6" fill="currentColor" stroke="none"/></svg>Instagram</a></div></dialog>
 <main>
 <section class="reel" id="reel" aria-label="Reel: Carbon is a Human Cat, J3Mob"><picture><source media="(prefers-reduced-motion:reduce)" srcset="reel-still.jpg"><img src="reel-start.jpg" alt=""></picture></section>
 <div data-view="home">
@@ -401,7 +421,7 @@ catch{$('say').style.whiteSpace='pre-line';$('say').textContent='Copy this into 
 const views=[...document.querySelectorAll('[data-view]')];
 const go=()=>{const h=location.hash.slice(1),v=views.some(e=>e.dataset.view===h)?h:'home';
 views.forEach(e=>e.hidden=e.dataset.view!==v);document.body.classList.toggle('inner',v!=='home');
-document.querySelectorAll('.top nav a,.bk').forEach(a=>a.hash.slice(1)===(v==='home'?h:v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+document.querySelectorAll('.top nav a,.mm nav a,.bk').forEach(a=>a.hash.slice(1)===(v==='home'?h:v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 if(v==='home'&&h==='about')$('about').scrollIntoView();else scrollTo({top:0,behavior:'instant'})};
 if(/claude/.test(location.hostname)&&location.hash)location.hash='home';
 addEventListener('hashchange',go);go();
@@ -438,8 +458,8 @@ if(!calm){reel=document.createElement('video');Object.assign(reel,{muted:true,de
 reel.addEventListener('playing',()=>box.classList.add('on'));reel.src=innerWidth<=760?box.clientHeight>box.clientWidth*1.1?'reel-tall.mp4':'reel-small-2.mp4':'reel-2.mp4';box.append(reel);
 // on opening, the reel waits on its first frame until the dots have half cleared (see loadLive)
 let shown=true;
-const run=()=>document.body.classList.contains('inner')||document.hidden||!shown?reel.pause():reel.play().catch(()=>{});
-run();addEventListener('hashchange',run);document.addEventListener('visibilitychange',run);
+const run=()=>document.body.classList.contains('inner')||document.hidden||!shown||$('mm').open?reel.pause():reel.play().catch(()=>{});
+run();addEventListener('hashchange',run);document.addEventListener('visibilitychange',run);$('mm').addEventListener('close',run);$('mb').addEventListener('click',()=>setTimeout(run));
 // no point playing it once it has scrolled away
 if('IntersectionObserver' in window)new IntersectionObserver(l=>{shown=l.at(-1).isIntersecting;run()}).observe(box)}
 document.querySelectorAll('[data-empty]').forEach(e=>{const t=e.textContent;e.innerHTML=Array(+e.dataset.empty).fill(`<div class="box empty"><div class="pic">${t}</div><i></i><i></i><i></i></div>`).join('')});
@@ -452,6 +472,14 @@ const all=()=>document.querySelectorAll('.pic img[src^="crt/"]').forEach(color);
 // load the color stills up front with a mouse, one at a time on touch
 if(matchMedia('(any-hover:hover)').matches)all();
 else document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')all();else{const g=e.target.closest?.('.film,.pic')?.querySelector('img[src^="crt/"]');if(g)color(g)}})}
+
+// Phone menu
+let tearMenu=()=>{};
+{const m=$('mm'),nav=m.querySelector('nav');
+$('mb').addEventListener('click',()=>{if(m.open)return;m.showModal();m.scrollTop=0;if(!m.querySelector('.slice'))tearMenu(nav)});
+$('mx').addEventListener('click',()=>m.close());
+m.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))m.close()});
+matchMedia('(min-width:761px)').addEventListener('change',e=>{if(e.matches&&m.open)m.close()})}
 
 // Loading in: on the home page, text tears in sideways and stills load from dithered blur to clear
 if(!calm&&'IntersectionObserver' in window){
@@ -540,7 +568,8 @@ try{frame(0)}catch{box.classList.remove('wait');return}
 box.append(c);box.classList.remove('wait');play(frame,()=>c.remove(),len,lite?30:42)};
 reel.readyState>=2||img.complete&&img.naturalWidth?begin():(img.addEventListener('load',begin,{once:true}),img.addEventListener('error',()=>box.classList.remove('wait'),{once:true}))};
 
-// opening: everything starts tearing at once; the logo settles at 1 s, the menu at 2 s, Book and Instagram at 3 s.
+tearMenu=nav=>glitch(nav,[...nav.children],700,.11,.3);
+// opening: everything starts tearing at once; the logo settles at 1 s, the menu at 2 s, Book and Instagram (the menu button on phones) at 3 s.
 // behind them the reel plays from the start while its dots clear over 3 s
 const boot=document.documentElement.classList;
 if(boot.contains('boot')){box.classList.add('wait');loadLive(3000);
