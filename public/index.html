@@ -164,6 +164,8 @@ body{--lg:min(64px,calc((100vw - 48px - max(8vw,36px))/8.7));
 --rh:max(56.25vw,calc(100svh - 53px - clamp(12.5px,3.95vw,18px) - 2*var(--lg)))}body .reel{aspect-ratio:auto;height:var(--rh)}body:not(.inner) .name{font-size:var(--lg);white-space:nowrap}body:not(.inner) header.top{column-gap:12px}}
 .about .in{grid-template-columns:minmax(0,1fr)}.about .stats{grid-template-columns:minmax(0,1fr)}}
 
+/* read aloud, not shown */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* Films, each drawn as a wireframe box */
 .film{display:block;text-decoration:none;color:var(--text);--c:var(--red)}
 .box{position:relative}
@@ -235,8 +237,9 @@ figcaption{margin-top:10px;color:var(--green)}
 #shorts h3{margin:0;font-size:24px;line-height:27px}
 #shorts .by,#shorts .say{font-size:16px;line-height:21px;margin-top:9px}
 #shorts .by{filter:hue-rotate(-16deg) saturate(1.2)}
-#shorts .pic::after{left:24px;bottom:21px;border:0;padding:3px 9px 6px;font:16px/18px Silk,VT323,monospace;letter-spacing:0;color:#ffb800;background:#030303;text-shadow:none;filter:none}
-#shorts .film:hover .pic{box-shadow:none}#shorts .film:hover .box::before,#shorts .film:hover .info{filter:brightness(1.25)}
+#shorts .len{position:absolute;right:24px}
+#shorts .pic::after,#shorts .len{bottom:21px;z-index:2;border:0;padding:3px 9px 6px;font:16px/18px Silk,VT323,monospace;letter-spacing:0;color:#ffb800;background:#030303;text-shadow:none;filter:none}
+#shorts .pic::after{left:24px}#shorts .film:hover .pic{box-shadow:none}#shorts .film:hover .box::before,#shorts .film:hover .info{filter:brightness(1.25)}
 
 /* Reels: a green terminal. Thin line around the picture, a solid pale bar, then the lines of text */
 #reelgrid{--c:#a9f56a;--dash:linear-gradient(var(--c),var(--c));--dashv:var(--dash);padding-right:0;gap:clamp(30px,4vw,56px) clamp(14px,2.6vw,36px)}
@@ -473,7 +476,7 @@ if(/^#?(home|about)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion
 
 <script>
 {
-// Edit here: add a film by copying a line. yt is the code at the end of the YouTube link.
+// Edit here: add a film by copying a line. len is the run time shown on the thumbnail (optional). yt is the code at the end of the YouTube link.
 const videos=[
 {t:'Replace Me',a:'Lonnie',y:'2026',yt:'rfGClhGrau0',img:'replace-title',s:'A noir detective story.'},
 {t:'Before the Morning',a:'cthrurio',yt:'bNvVjUj2p58',img:'morning',s:'Over 100K views on YouTube.'},
@@ -493,12 +496,12 @@ const reels=[ // most viewed first (Instagram, Dec 29 2026); by is the account t
 {t:'Casanova',by:'calimini_',ig:'DNYjDTjJg32',img:'r-casanova'}, // views not known yet
 {t:'Meet Your Family',by:'calimini_',ig:'DKkQEjHRxj3',img:'r-family'}]; // views not known yet
 const shorts=[
-{t:'Titan',y:'2024',yt:'uS3PiGcjX74',img:'titan',s:'A bounty hunter delivers an important package.'},
-{t:'Monkey Man',y:'',yt:'g8YOJmyveqA',img:'monkey',s:''},
-{t:'Before It All Ends',y:'2026, in progress',yt:'bAv40FTqUrA',img:'before',s:'A man lives for 10,000 years, from the caves to the last human on Earth.'}];
+{t:'Titan',y:'2024',yt:'uS3PiGcjX74',img:'titan',len:'5:12',s:'A bounty hunter delivers an important package.'},
+{t:'Monkey Man',y:'',yt:'g8YOJmyveqA',img:'monkey',len:'1:01',s:''},
+{t:'Before It All Ends',y:'2026, in progress',yt:'bAv40FTqUrA',img:'before',len:'5:04',s:'A man lives for 10,000 years, from the caves to the last human on Earth.'}];
 const kinds=['Music video','Reels','Concert','Short film'];
 const $=i=>document.getElementById(i);
-const film=f=>`<a class="film ${f.w||''}" href="${f.ig?`https://www.instagram.com/reel/${f.ig}/`:`https://www.youtube.com/watch?v=${f.yt}`}" target="_blank" rel="noopener"><div class="box"><div class="pic"><img loading="lazy" src="${f.c?'col':'crt'}/${f.img}.webp" alt=""></div><i></i><i></i><i></i></div><div class="info"><h3>${f.t}</h3>${f.a||f.y?`<p class="by">${[f.a,f.y].filter(Boolean).join(', ')}</p>`:''}${f.s?`<p class="say">${f.s}</p>`:''}</div></a>`;
+const film=f=>`<a class="film ${f.w||''}" href="${f.ig?`https://www.instagram.com/reel/${f.ig}/`:`https://www.youtube.com/watch?v=${f.yt}`}" target="_blank" rel="noopener"><div class="box"><div class="pic"><img loading="lazy" src="${f.c?'col':'crt'}/${f.img}.webp" alt="">${f.len?`<b class="len"><span class="vh">Run time </span>${f.len}</b>`:''}</div><i></i><i></i><i></i></div><div class="info"><h3>${f.t}</h3>${f.a||f.y?`<p class="by">${[f.a,f.y].filter(Boolean).join(', ')}</p>`:''}${f.s?`<p class="say">${f.s}</p>`:''}</div></a>`;
 $('videos').innerHTML=videos.map(v=>film({...v,c:1})).join('');
 $('shorts').innerHTML=shorts.map(v=>film({...v,c:1})).join('');
 $('reelgrid').innerHTML=reels.map(f=>`<div${f.clip?` data-clip="${f.clip}"`:''}>${film(f)}<div class="foot"><a class="at" href="https://www.instagram.com/${f.by}/" target="_blank" rel="noopener">@${f.by}</a>${f.v?`<p class="views">${f.v} views</p>`:''}</div></div>`).join('');
