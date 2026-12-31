@@ -616,7 +616,7 @@ tearMenu=nav=>glitch(nav,[...nav.children],700,.11,.3);
 // behind them the reel plays from the start while its dots clear over 3 s
 const boot=document.documentElement.classList;
 if(boot.contains('boot')){box.classList.add('wait');loadLive(3000);
-[['.name',1000],['.top nav',2000],['.icons',3000],['.over',3000]].forEach(([sel,len])=>{const e=document.querySelector(sel);if(!e.offsetWidth)return;glitch(e,e.matches('a')?[e]:[...e.children],len,.11,0)});boot.remove('boot')}
+[['.name',1000],['.top nav',2000],['.icons',3000],['.over',1800]].forEach(([sel,len])=>{const e=document.querySelector(sel);if(!e.offsetWidth)return;glitch(e,e.matches('a')?[e]:[...e.children],len,.11,0)});boot.remove('boot')}
 
 const home=document.querySelector('[data-view=home]'),foot=document.querySelector('footer'),q=e=>[...e.querySelectorAll(':scope>*')];
 const say=home.querySelector('.say'),stats=home.querySelector('.stats'),crew=home.querySelector('.team .in>div:last-child');
