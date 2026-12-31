@@ -8,6 +8,8 @@ export default {
     const file = await env.ASSETS.fetch(new Request(request.url, { method: request.method }));
     const headers = new Headers(file.headers);
     headers.set('Accept-Ranges', 'bytes');
+    headers.set('X-Content-Type-Options', 'nosniff');
+    headers.set('Strict-Transport-Security', 'max-age=31536000');
     if (file.ok) headers.set('Cache-Control', 'public, max-age=86400');
     const size = Number(file.headers.get('content-length')) || sizes[new URL(request.url).pathname];
     if (file.ok && size) headers.set('Content-Length', String(size));

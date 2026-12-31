@@ -404,16 +404,16 @@ if(/^#?(home|about)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion
 <form class="order" id="order">
 <h3>Work order</h3>
 <div class="row">
-<label for="artist">Artist or band<input id="artist" name="artist" autocomplete="organization" required></label>
-<label for="song">Song or project<input id="song" name="song"></label>
+<label for="artist">Artist or band<input id="artist" name="artist" maxlength="120" autocomplete="organization" required></label>
+<label for="song">Song or project<input id="song" name="song" maxlength="120"></label>
 </div>
 <fieldset><legend>What do you need shot?</legend><div class="pick" id="pick"></div></fieldset>
 <div class="row">
 <div class="when"><label for="when">Shoot date<input id="when" name="when" placeholder="Pick a day" readonly role="combobox" aria-haspopup="dialog" aria-expanded="false" aria-controls="cal" autocomplete="off"></label>
 <div class="cal" id="cal" role="dialog" aria-label="Pick your shoot date" hidden></div></div>
-<label for="link">Link to the track<input id="link" name="link" inputmode="url"></label>
+<label for="link">Link to the track<input id="link" name="link" maxlength="300" inputmode="url"></label>
 </div>
-<label for="idea">The idea so far<textarea id="idea" name="idea" rows="3"></textarea></label>
+<label for="idea">The idea so far<textarea id="idea" name="idea" maxlength="1200" rows="3"></textarea></label>
 <div class="acts"><a class="btn" id="send" href="mailto:corporatefilmz@gmail.com">Email for a quote</a><button class="btn line" id="copy">Copy message</button></div>
 <p id="say" role="status"></p>
 </form>
