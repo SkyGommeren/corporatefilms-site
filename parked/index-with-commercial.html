@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corporate Films</title>
+<meta name="claude:search" content="A production company website for Corporate Films, which shoots music videos, reels, concerts and short films in Los Angeles. Opens on an edge to edge video reel with the name and menu top left and Book and Instagram buttons top right, then About with two figures boxes. Music videos, reels, films, commercial work, on set photos and a booking work order each have their own view. Black screen, glowing red, wide slanted lettering, high contrast CRT stills and links that flicker on like fluorescent tubes.">
+<meta name="description" content="Corporate Films shoots music videos, reels, concerts and short films in Los Angeles.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://corporatefilms.mov/">
+<meta property="og:title" content="Corporate Films">
+<meta property="og:description" content="Music videos, reels, films and commercials in Los Angeles.">
+<meta property="og:image" content="https://corporatefilms.mov/share-logo.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Corporate Films: music videos, reels, films, commercial">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#030303">
+<link rel="preload" href="slant.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Colours from an early 90s vector display: black, red wireframe, pale green readouts, light blue hits */
+@font-face{font-family:VT323;src:url(vt323.woff2) format("woff2");font-display:swap;size-adjust:122%}
+/* Stand-in for your font. When you have the file, put it beside this page and change the name in the next line. */
+@font-face{font-family:"Corporate Display";src:url(slant.woff2) format("woff2");font-display:swap}
+:root{--show:"Corporate Display",Orbitron,"Arial Black",sans-serif;--bg:#030303;--red:#ea5a45;--green:#dcf2a0;--blue:#93b4ff;--text:#dbe3cb;--dim:#f0523c73}
+*{box-sizing:border-box;min-width:0}
+/* home page below the reel stays black until you scroll to it (see "Loading in" in the script) */
+body:not(.inner) .wait,html.boot .top>*,html.boot .reel img{opacity:0!important}
+body:not(.inner) .band.dark,body:not(.inner) footer.dark{border-color:#0000;box-shadow:none}
+.band,footer{transition:border-color .6s}
+.reel canvas.load{z-index:1!important}
+canvas.load{position:absolute;inset:0;z-index:3;width:100%;height:100%;image-rendering:pixelated;filter:blur(.35px);pointer-events:none}
+/* no text cursor when clicking around the page, only in the boxes people type in */
+html{caret-color:transparent}input:not([readonly]),textarea{caret-color:var(--green)}
+.top,.top *,h1,h2,h3,.btn,label,legend,.film,.box,.pic,.stat,.cal,figcaption{-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+html{scroll-behavior:smooth;scroll-padding-top:16px;background:var(--bg)}
+body{margin:0;font-variant-ligatures:none;color-scheme:dark;background:var(--bg);color:var(--text);font:400 17px/1.5 VT323,ui-monospace,Menlo,Consolas,monospace;overflow-x:clip}
+img{display:block;width:100%;height:100%;object-fit:cover;background:#111}
+h1,h2,h3,p,ul,figure{margin:0;padding:0}
+h1,h2,h3{font-weight:400;color:var(--green);line-height:1.06;text-wrap:balance}
+h1,h2,h3,.name,.top nav a,.btn,.stat b,label,legend,figcaption,.pick span,.film .pic::after{font-family:var(--show);text-transform:uppercase;letter-spacing:-.01em}
+.pick span,.film .pic::after{font-size:13px}figcaption,label,legend{font-size:14px}
+h2{font-size:clamp(25px,3.7vw,46px)}
+h3{font-size:18px;line-height:1.2}
+a{color:var(--blue);text-underline-offset:.22em;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+::selection{background:var(--red);color:#000}
+.band{padding:clamp(56px,7vw,104px) max(5vw,18px);border-top:2px solid var(--red)}
+.in{max-width:1240px;margin:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border:2px solid var(--red);background:var(--red);color:#000;font-family:var(--show);font-size:14px;line-height:1;text-decoration:none;cursor:pointer}
+.btn.line{background:var(--bg);color:var(--red)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+
+/* Monitor softness: bloom on type and lines, then faint scan lines */
+body{text-shadow:0 0 1.5px currentColor,0 0 9px color-mix(in srgb,currentColor 42%,transparent)}
+h1,h2,.name{text-shadow:0 0 1px color-mix(in srgb,currentColor 50%,transparent),0 0 7px color-mix(in srgb,currentColor 38%,transparent),0 0 18px color-mix(in srgb,currentColor 55%,transparent)}
+.btn:not(.line),.pick input:checked+span{text-shadow:none}
+.order{box-shadow:0 0 12px #dcf2a033,inset 0 0 12px #dcf2a022}
+.box .pic,.box::before,.room .pic,.team .pic,.btn,.pick span{box-shadow:0 0 3px var(--dim),0 0 16px var(--dim)}
+.top nav a,label,legend,.btn.line,.film .pic::after{text-shadow:0 0 1px #ff4a3080,0 0 7px #ff4a30b0,0 0 20px #ff3a2080}
+.band,.serv li{box-shadow:0 0 14px -1px var(--dim)}
+body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:repeating-linear-gradient(#0000,#00000026 2px,#0000 4px)}
+
+/* 90s tube: the beam can't hold a hard edge, so type and lines smear sideways and go slightly out of focus */
+p,li,.stat span,.by,.addr,footer a,footer span,input,textarea,.cal button,.cal .gr span{text-shadow:0 0 .5px color-mix(in srgb,currentColor 50%,transparent),0 0 9px color-mix(in srgb,currentColor 45%,transparent)}
+.name,.top nav a,.bk,h2,h3,.say>p,.film p,.room p,.who p,.who a,.serv li,.book p,label,legend,figcaption,.stat b,.stat span,.btn,.pick span,footer span,footer a,.cal,.film .pic::after{filter:blur(.12px)}
+h2,.name,.stat b{filter:blur(.15px)}
+.say>p,.film p,.room p,.who p,.who a,.serv li,.book p,.stat span,footer span,footer a,.cal{filter:blur(.24px)}
+.film p a,.who p a,.book p a,label .pick span,.pick label{filter:none}
+
+.ic svg{filter:blur(.12px)}
+
+/* Scroll bar: a glowing red tube on black. The glow is painted inside the thumb because browsers clip shadows there */
+@supports not selector(::-webkit-scrollbar){html{scrollbar-color:var(--red) #000}}
+::-webkit-scrollbar{width:18px;height:18px;background:#000}
+::-webkit-scrollbar-track{background:#000}
+::-webkit-scrollbar-thumb{--g:#ff4a3085;min-height:70px;background:
+repeating-linear-gradient(#0000 0 2px,#0004 2px 3px),
+linear-gradient(var(--red),var(--red)) center/6px calc(100% - 20px) no-repeat,
+linear-gradient(90deg,#0000,var(--g) 38% 62%,#0000) center/100% calc(100% - 20px) no-repeat,
+radial-gradient(9px 10px at 50% 100%,var(--g) 24%,#0000) top/100% 10px no-repeat,
+radial-gradient(9px 10px at 50% 0,var(--g) 24%,#0000) bottom/100% 10px no-repeat}
+::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{--g:#ff4a30d0}
+::-webkit-scrollbar-corner{background:#000}
+::-webkit-scrollbar-button{display:none}
+html.lite{overflow-x:clip}html.lite body{position:relative}
+/* Phone menu: full screen, over everything */
+.icons .mb{display:none}.mb svg{overflow:visible}.mb .hz{stroke-width:11;stroke-linecap:round;opacity:.1}.mb{padding:0;border:0;background:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mm{position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;border:0;box-sizing:border-box;padding:22px max(4vw,18px) max(22px,env(safe-area-inset-bottom));background:repeating-linear-gradient(#0000,#00000026 2px,#0000 4px),#030303;color:var(--red);overflow:auto;overflow-x:clip;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+.mm:focus{outline:none}.mm[open]{display:flex;flex-direction:column}.mm::backdrop{background:#030303}
+.mm::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000,#00000026 2px,#0000 4px)}
+.mmt{display:flex;justify-content:space-between;align-items:start}.mmt .mb{display:block;margin-top:4px}.mmt .name{font-size:var(--lg);white-space:nowrap}
+.mm nav{position:relative;display:flex;flex-direction:column;align-items:flex-start;margin:clamp(18px,6svh,64px) 0 auto}
+.mm nav a,.igb{font-family:var(--show);text-transform:uppercase;letter-spacing:-.01em;line-height:1;color:var(--red);text-decoration:none;white-space:nowrap;text-shadow:0 0 1px #ff4a3080,0 0 7px #ff4a30b0,0 0 20px #ff3a2080}
+.mm nav a{position:relative;font-size:min(8.7vw,58px);padding:clamp(9px,1.9svh,18px) 0}
+.mm nav a[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:3px;background:currentColor;box-shadow:0 0 7px #ff4a30}
+.mm nav a:active,.igb:active{color:#fff6f2}
+.mmb{display:grid;gap:14px;padding-top:26px}.mm .bk,.igb{height:72px;justify-content:center;font-size:30px;padding:2px 0 0;border:3px solid var(--red);box-shadow:0 0 5px var(--dim),0 0 22px var(--dim)}
+.igb{box-sizing:border-box;display:flex;align-items:center;gap:14px;height:58px;font-size:19px;border-width:2px}.igb svg{width:27px;height:27px;flex:none;filter:drop-shadow(0 0 4px #ff4a3090)}
+html:has(.mm[open]){overflow:hidden}
+@media(max-width:760px){.icons a.ic{display:none}.icons .mb{display:block}}
+@media(min-width:761px){.mm[open]{display:none}}
+/* Phones ignore the styles above, so the page draws its own bar there (see script) */
+.own-bar{scrollbar-width:none}.own-bar::-webkit-scrollbar{display:none}
+.bar{display:none;position:fixed;z-index:60;top:0;right:0;width:12px;height:100%;pointer-events:none}
+.own-bar.can-scroll .bar{display:block}
+.bar i{position:absolute;top:0;left:4px;width:4px;background:repeating-linear-gradient(#0000 0 2px,#0004 2px 3px),var(--red);box-shadow:0 0 3px #ff4a30,0 0 10px #ff4a30b0;will-change:transform}
+
+/* Header: logo top left with the menu under it, Book and Instagram on the right */
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:1px 24px;padding:22px max(4vw,18px) 10px}
+.top nav{grid-column:1/-1;margin-top:-6px;display:flex;flex-wrap:wrap;gap:0 24px}
+.top nav a{position:relative;color:var(--red);padding:10px 0 9px;font-size:13px;line-height:1;text-decoration:none}
+/* underline draws in from the left; the page you're on keeps it */
+.top nav a::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:2px;background:currentColor;box-shadow:0 0 7px #ff4a30;transform:scaleX(0);transform-origin:0 50%;transition:transform .3333s linear(0.324 0% 12.5%,0.652 12.5% 25%,0.837 25% 37.5%,0.922 37.5% 50%,0.965 50% 62.5%,0.987 62.5% 75%,0.997 75% 87.5%,1 87.5% 100%)}/* cubic-bezier(.3,.7,.2,1) held at 24 fps, 8 frames */
+.top nav a[aria-current]::after{transform:none}
+.name{justify-self:start;transform-origin:0 0;transform:translate(-2.1px,-1.2px);color:var(--green);font-size:33.14px;line-height:1;text-decoration:none}
+.name br{display:none}
+.icons{margin-top:4px;display:flex;gap:12px}
+.bk{position:relative;font-family:var(--show);text-transform:uppercase;font-size:13px;line-height:1;height:30px;display:flex;align-items:center;padding:1px 11px 0;border:2px solid var(--red);color:var(--red);text-decoration:none;box-shadow:0 0 3px var(--dim),0 0 14px var(--dim);text-shadow:0 0 1px #ff4a3080,0 0 7px #ff4a30b0}
+.bk[aria-current]{background:var(--red);color:#000;text-shadow:none}
+.ic{position:relative;color:var(--red);display:block;filter:drop-shadow(0 0 4px #ff4a3090)}
+.ic svg{display:block;width:30px;height:30px}
+.bk::before,.ic::before{content:"";position:absolute;inset:-10px -6px}
+
+/* Reel: home page only, running behind the header */
+.top{position:absolute;z-index:2;top:0;left:0;right:0}
+.inner .top{position:static}
+@media(max-width:760px){.top{position:static}.reel::after{display:none}}
+.reel{position:relative;isolation:isolate;aspect-ratio:16/9;overflow:hidden}
+.reel::after{content:"";position:absolute;z-index:1;inset:0 0 auto;height:min(230px,34%);background:linear-gradient(#000d,#0009 45%,#0000)}
+/* the still covers YouTube's buttons and title, then fades away */
+.reel img{transition:opacity .9s;z-index:1}
+.reel.on img{opacity:0;transition:none}
+.inner .reel{display:none}
+.reel img,.reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:none}
+
+/* About */
+.about{border-top:0}
+.about .in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px clamp(28px,5vw,80px);align-items:center}
+.about .say p{font-size:22px;margin-top:20px;max-width:38ch}
+.about .acts{margin-top:28px}
+.about .pic{border:2px solid var(--red);aspect-ratio:1.25;box-shadow:0 0 3px var(--dim),0 0 16px var(--dim)}
+.about .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;margin-top:clamp(56px,7vw,96px);padding-right:18px}
+.stat{--c:var(--red)}
+.stat>div{position:relative;border:2px solid var(--c);background:var(--bg);box-shadow:0 0 3px var(--dim),0 0 16px var(--dim);padding:clamp(24px,3.4vw,46px);height:100%}
+.stat b{display:block;text-transform:none;color:var(--green);font-weight:400;font-size:clamp(46px,7.4vw,100px);line-height:1}
+.stat span{display:block;margin-top:14px;font-size:clamp(20px,2vw,25px);line-height:1.25}
+
+.page{padding:clamp(48px,6vw,80px) max(5vw,18px) clamp(64px,8vw,112px);min-height:86svh}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+@media(max-width:760px){body:not(.inner) header .bk{display:none}}
+@media(max-width:760px){.top{row-gap:1px}.top nav{margin-top:-5px}.name{font-size:min(22px,5.6vw);transform:translate(-.4px,.5px)}.name br{display:inline}.top nav{justify-content:space-between;gap:0}.top nav a{font-size:clamp(9.5px,2.85vw,13px);padding:14px 0 11px}
+@media(max-width:760px){
+body{--lg:min(64px,calc((100vw - 48px - max(8vw,36px))/8.7));
+/* the video fills the first screen under the logo and menu row */
+--rh:max(56.25vw,calc(100svh - 53px - clamp(9.5px,2.85vw,13px) - 2*var(--lg)))}body .reel{aspect-ratio:auto;height:var(--rh)}body:not(.inner) .name{font-size:var(--lg);white-space:nowrap}body:not(.inner) header.top{column-gap:12px}}
+.about .in{grid-template-columns:minmax(0,1fr)}.about .stats{grid-template-columns:minmax(0,1fr)}}
+
+/* Films, each drawn as a wireframe box */
+.film{display:block;text-decoration:none;color:var(--text);--c:var(--red)}
+.box{position:relative}
+.box::before{content:"";position:absolute;inset:0;translate:18px -18px;border:2px solid var(--c)}
+.box i{position:absolute;width:25.46px;height:2px;margin-top:-1px;color:var(--c);background:currentColor;transform-origin:0 50%;rotate:-45deg;box-shadow:0 0 3px var(--dim),0 0 14px var(--dim)}
+/* edges of the box: same 2px stroke, from the middle of one corner to the middle of the other */
+.box i:nth-of-type(1){left:1px;top:1px}.box i:nth-of-type(2){left:calc(100% - 1px);top:1px}.box i:nth-of-type(3){left:calc(100% - 1px);top:calc(100% - 1px)}
+.box .pic{position:relative;border:2px solid var(--c);overflow:hidden}
+.film .pic::after{content:"Watch";position:absolute;left:0;bottom:0;background:var(--bg);color:var(--c);border:2px solid var(--c);border-width:2px 2px 0 0;padding:7px 14px}
+.film h3{margin-top:16px}
+.film .by{color:var(--blue)}
+.views{color:var(--text);filter:blur(.24px)}
+.at{display:inline-block;padding:2px 0 6px;overflow-wrap:anywhere;filter:blur(.24px)}
+.film .say{max-width:56ch}
+
+/* On set */
+.room .head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 56px;align-items:end}
+.room .pic{border:2px solid var(--red)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.82fr);gap:clamp(12px,2vw,28px);margin-top:clamp(28px,4vw,48px)}
+.pair .pic{height:clamp(230px,34vw,440px)}
+figcaption{margin-top:10px;color:var(--green)}
+.set{display:grid;grid-template-columns:.75fr 1.33fr 1.33fr;gap:clamp(12px,2vw,28px);margin-top:clamp(28px,4vw,48px)}
+.set .pic{height:clamp(180px,27vw,350px)}
+@media(max-width:760px){.room .head,.pair{grid-template-columns:minmax(0,1fr)}.pair .pic{height:auto;aspect-ratio:1.5}.set{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.set figure:last-child{grid-column:span 2}.set .pic{height:52vw}}
+/* rows of two or three. On phones every row holds two photos, sized (--m) so both come out the same height */
+.talls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,2vw,28px);margin-top:clamp(28px,4vw,48px)}.talls figure{grid-column:span 2}.talls .pic{aspect-ratio:.8}.talls img{object-position:50% var(--y,50%)}.talls .w{grid-column:span 3}.talls .w .pic{aspect-ratio:1.25}
+.talls .wide{grid-column:span 4;display:flex;flex-direction:column}.talls .wide .pic{position:relative;flex:1;aspect-ratio:auto}.talls .wide img{position:absolute;inset:0}
+@media(max-width:760px){.talls{display:flex;flex-wrap:wrap;gap:16px 12px}.talls figure{width:calc((100% - 12px)*var(--m))}.talls .w .pic,.talls .wide .pic{flex:none;aspect-ratio:1.25}
+.room .pair{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}.room .pair .pic{height:42vw;aspect-ratio:auto}.room .set{grid-template-columns:.75fr 1.1fr 1.36fr;gap:12px}.room .set figure:last-child{grid-column:auto}.room .set .pic{height:27vw}.room figcaption{font-size:11.5px;line-height:1.3}}
+
+/* Short films */
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px clamp(34px,3.4vw,46px);margin-top:48px;padding-right:18px}
+.three .pic{aspect-ratio:1.78}
+/* music videos: two across, all the same size, always in color (films too) */
+@media(min-width:761px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.three{grid-template-columns:minmax(0,1fr)}.three.tall{grid-template-columns:repeat(2,minmax(0,1fr))}.tall h3{font-size:14px}}
+
+@media(min-width:761px){.three.tall{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tall .pic{aspect-ratio:.5625}
+.empty{--c:var(--red)}.empty .pic{display:grid;place-items:center;background:var(--bg);color:var(--blue);text-align:center;padding:16px}
+
+/* Team */
+.team .in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px clamp(28px,5vw,80px);align-items:center}
+.shots{display:grid;gap:clamp(20px,2.4vw,32px)}
+.team .pic{aspect-ratio:1.5;border:2px solid var(--red)}
+.who{position:relative;margin-top:28px;padding-top:2px}
+/* the glow belongs to the bars, not the rows */
+.who::before,.who>div::after{content:"";position:absolute;left:0;right:0;height:2px;background:var(--red);box-shadow:0 0 4px var(--dim),0 0 14px var(--dim)}
+.who::before{top:0}.who>div::after{bottom:0}
+.who>div{position:relative;padding:14px 0 16px}
+.who p{text-wrap:balance}.who a{display:inline-block;padding:4px 0 0;margin-right:18px}
+.team .pic{position:relative}/* name labels: like the readouts on an old radar screen */
+.tag{--p:#86ff5c;position:absolute;z-index:2;left:12px;bottom:12px;padding:4px 10px 3px;border:2px solid #4fd338;background:#020a02e0;color:var(--p);font:400 clamp(17px,4.6vw,21px)/1.1 VT323,ui-monospace,Menlo,Consolas,monospace;letter-spacing:.045em;white-space:nowrap;pointer-events:none;text-shadow:0 0 1px var(--p),0 0 7px #3dff2a90;box-shadow:0 0 7px #3dff2a59,inset 0 0 9px #3dff2a24}@media(max-width:760px){.tag{left:7px;bottom:7px;padding:2px 6px 1px;font-size:14.5px;border-width:1.5px}}
+@media(max-width:760px){.team .in{grid-template-columns:minmax(0,1fr)}}
+
+/* Booking */
+.book .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:36px clamp(28px,5vw,80px);align-items:start}
+.book .in>div>p{font-size:19px;max-width:32ch;margin-top:18px}
+.addr{overflow-wrap:anywhere}
+.order{border:2px solid var(--green);padding:0 clamp(18px,3vw,32px) 26px}
+.order h3{font-size:18px;padding:13px clamp(18px,3vw,32px);margin:0 calc(-1*clamp(18px,3vw,32px)) 6px;border-bottom:2px solid var(--green)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+label,legend{display:block;color:var(--red);padding:16px 0 0}
+input,textarea{width:100%;min-height:46px;border:0;border-bottom:2px solid var(--red);border-radius:0;background:none;color:var(--green);font-family:VT323,ui-monospace,monospace;letter-spacing:0;font-size:18px;line-height:1.4;padding:8px 0}
+::placeholder{color:#8f9a78;opacity:1}
+.when{position:relative}
+#when{cursor:pointer;padding-right:32px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23ea5a45' stroke-width='2'%3E%3Cpath d='M2 4h16v14H2zM2 8.5h16M6 1v5M14 1v5'/%3E%3C/svg%3E") no-repeat right 3px center}
+.cal{position:absolute;z-index:5;top:calc(100% + 8px);left:0;width:330px;padding:12px;background:#080808;border:2px solid var(--red);box-shadow:0 0 16px var(--dim),0 14px 40px #000}
+.cal[hidden]{display:none}@media(max-width:760px){.cal{width:100%}}
+.cal .hd{display:flex;align-items:center;justify-content:space-between}
+.cal .hd b{white-space:nowrap;font:400 14px var(--show);text-transform:uppercase;color:var(--green)}
+.cal button{min-height:38px;padding:0;border:0;background:none;color:var(--text);font:18px/1 VT323,monospace;text-shadow:inherit;cursor:pointer}
+.cal .hd button{width:44px;color:var(--red);font-size:26px}
+.cal .gr{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.cal .gr span{color:var(--blue);font-size:15px;padding:6px 0}
+.cal .gr button:hover:enabled{background:#ea5a4540}
+.cal button:disabled{color:#5d6156;cursor:default;text-shadow:none}
+.cal .now{box-shadow:inset 0 0 0 1px var(--blue)}
+.cal .gr button[aria-pressed=true]{background:var(--red);color:#000;text-shadow:none}
+.cal .ft{display:flex;justify-content:space-between;gap:8px;margin-top:8px;border-top:1px solid var(--dim);padding-top:6px}
+.cal .ft button{color:var(--blue);text-decoration:underline;text-underline-offset:.22em}
+input:focus,textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 1px 0 var(--blue)}
+textarea{display:block;resize:vertical}
+fieldset{border:0;margin:0;padding:0}
+.pick{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}
+.pick label{position:relative;padding:0}
+.pick input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
+.pick span{display:flex;align-items:center;min-height:44px;padding:0 15px;border:2px solid var(--red)}
+.pick input:checked+span{background:var(--blue);border-color:var(--blue);color:#000}
+.pick input:focus-visible+span{outline:2px solid var(--blue);outline-offset:3px}
+#say{min-height:1.5em;margin-top:12px;color:var(--blue);overflow-wrap:anywhere}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 28px;padding:24px max(5vw,18px) 32px;border-top:2px solid var(--green);color:var(--green)}
+footer a{padding:6px 0}
+@media(max-width:860px){.book .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Pointing at anything clickable: it stutters on like a fluorescent tube, then stays lit with a glow */
+/* half as deep, for the thumbnails */
+/* switching on: wide swings that climb as they go, then smaller and smaller dips until it holds */
+@keyframes ignite{0%{opacity:0}5.5%{opacity:0.3}10%{opacity:0.03}15.5%{opacity:0.46}20%{opacity:0.08}25.5%{opacity:0.6}30%{opacity:0.16}35.5%{opacity:0.74}40%{opacity:0.3}45.5%{opacity:0.85}50%{opacity:0.46}55.5%{opacity:0.93}60%{opacity:0.62}65.5%{opacity:0.97}70%{opacity:0.76}75.5%{opacity:1}80%{opacity:0.87}85.5%{opacity:1}90%{opacity:0.95}95.5%{opacity:1}100%{opacity:1}}
+.tag.on{animation:ignite .9s ease-in-out both}
+@keyframes tubelow{0%{opacity:0.675}14%{opacity:0.961}25%{opacity:0.753}40%{opacity:0.987}53%{opacity:0.87}67%{opacity:1}79%{opacity:0.948}90%{opacity:1}95%{opacity:0.987}100%{opacity:1}}
+@keyframes tube{0%{opacity:0.512}14%{opacity:0.935}25%{opacity:0.61}40%{opacity:0.98}53%{opacity:0.792}67%{opacity:1}79%{opacity:0.915}90%{opacity:1}95%{opacity:0.974}100%{opacity:1}}
+/* a tube that struggles to start, then settles */
+@keyframes faulty{0%{opacity:0.577}8%{opacity:0.948}13%{opacity:0.597}22%{opacity:0.974}28%{opacity:0.675}38%{opacity:1}45%{opacity:0.779}54%{opacity:0.987}61%{opacity:0.87}70%{opacity:1}77%{opacity:0.935}86%{opacity:1}92%{opacity:0.974}100%{opacity:1}}
+@keyframes lamp{0%{filter:brightness(0.813)}14%{filter:brightness(1.073)}25%{filter:brightness(0.878)}40%{filter:brightness(1.086)}53%{filter:brightness(0.969)}67%{filter:brightness(1.073)}79%{filter:brightness(1.021)}90%{filter:brightness(1.067)}100%{filter:brightness(1.06)}}
+/* Pointing at a still: color flickers on, with the lines and grain at half strength */
+.pic{position:relative}
+.pic .co{position:absolute;inset:0;opacity:0;transition:opacity .3s}
+.pic .co+*{z-index:1}
+@media all{/* no hover check: some touchscreen laptops claim to have no mouse */
+.film:hover .pic,.pic:has(.co):hover{z-index:10}
+/* only clickable stills flicker; the others just fade to color */
+.film:hover .co,.pic:hover .co{opacity:1}.film:hover .co{animation:tubelow .39s linear}
+.film:hover .pic::before,.pic:has(.co):hover::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(#0000,#00000011 2px,#0000 4px)}
+.film .pic::after{z-index:2}
+a:not(.film):hover,.btn:hover,.pick label:hover span{animation:tube .39s linear}
+.film:hover h3,.film:hover .box::before,.film:hover .box i,.film:hover .pic::after{animation:tubelow .39s linear}
+.top nav a:hover,.bk:hover{animation:faulty .774s linear}
+.top nav a:hover::after{transform:none}
+.bk:hover{color:#ff8069;border-color:#ff8069;box-shadow:0 0 6px #ff6a50,0 0 30px #ff4a30b0}.bk[aria-current]:hover{color:#000;text-shadow:none;background:#ff8069}
+.film:hover img{animation:lamp .39s linear forwards}
+a:not(.film,.btn):hover,.film:hover h3{text-shadow:0 0 2px currentColor,0 0 8px currentColor,0 0 24px currentColor}
+.film:hover{--c:#ff8069}
+.top nav a:hover,.btn.line:hover,.pick label:hover input:not(:checked)+span{color:#ff8069}
+.btn:hover{border-color:#ff8069;box-shadow:0 0 6px #ff6a50,0 0 30px #ff4a30b0}.btn:not(.line):hover{background:#ff8069}
+.ic:hover{color:#ff8069;filter:drop-shadow(0 0 4px #ff6a50) drop-shadow(0 0 14px #ff4a30)}
+.pick label:hover span{box-shadow:0 0 5px currentColor,0 0 20px currentColor}
+/* lightsaber: white core, red halation */
+.top nav a:hover,.top a.bk:hover:not([aria-current]){color:#fff6f2;text-shadow:0 0 1.5px #ff9a86,0 0 5px #ff3a22,0 0 11px #ff2a14,0 0 24px #ff2a14c0}
+.top a.name:hover{color:#ecf9ca;text-shadow:0 0 1px #e1f8a4a0,0 0 7px #c2e667a0,0 0 15px #b0d850a0,0 0 26px #a8d04470}
+/* blue links: whiter text in a deeper blue glow */
+a:not([class]):not(.top a):not(.mm a),.addr,.at{transition:color .15s,text-shadow .15s}
+a:not([class]):not(.top a):not(.mm a):hover,.addr:hover,.at:hover{color:#d9e5ff;text-shadow:0 0 1.5px #a9c3ff,0 0 6px #3f74ff,0 0 13px #2a5cff,0 0 26px #2a5cffb0}
+.top nav a:hover::after{background:#fff6f2;box-shadow:0 0 2px #ff9a86,0 0 6px #ff3a22,0 0 14px #ff2a14}
+.top a.bk:hover:not([aria-current]){border-color:#fff6f2;box-shadow:0 0 3px #ff6a50,0 0 9px #ff2a14,0 0 26px #ff2a14b0,inset 0 0 7px #ff2a1490}
+.top a.ic:hover{color:#fff6f2;filter:drop-shadow(0 0 1.5px #ff5a42) drop-shadow(0 0 5px #ff2a14) drop-shadow(0 0 12px #ff2a14)}
+.film:hover .pic,.film:hover .box::before{box-shadow:0 0 6px #ff6a50,0 0 28px #ff4a3099}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Phones and Safari draw CSS filters at low resolution, slowly and with stray lines, so they get none: same type and glow, just crisp */
+html.lite *,html.lite *::before,html.lite *::after{filter:none!important}
+html.lite .ic:not(.mb){border-radius:9px;box-shadow:0 0 4px var(--dim),0 0 15px var(--dim)}
+.slice{pointer-events:none;-webkit-user-select:none;user-select:none}
+</style>
+<script>/* lite: phones, tablets, Safari and narrow windows (see the filter rule above) */
+if(/iP(hone|ad|od)|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)||/^((?!chrome|chromium|android|crios|fxios).)*safari/i.test(navigator.userAgent)||innerWidth<=760)document.documentElement.classList.add('lite')</script>
+<script>/* opening on the home page: hold the top bar back until its glitch-in */
+if(/^#?(home|about)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const h=document.documentElement;h.classList.add('boot');setTimeout(()=>h.classList.remove('boot'),6000)}</script>
+</head>
+<body>
+
+<header class="top">
+<a class="name" href="#home" aria-label="Corporate Films, home">Corporate <br>Films</a>
+<div class="icons"><a class="bk" href="#book">Book</a><a class="ic" href="https://www.instagram.com/corporate.films/" target="_blank" rel="noopener" aria-label="Instagram, opens in a new tab"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="12"/><circle cx="24" cy="24" r="9.5"/><circle cx="35.5" cy="12.5" r="2.6" fill="currentColor" stroke="none"/></svg></a><button class="ic mb" type="button" id="mb" aria-haspopup="dialog" aria-label="Open menu"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><path class="hz" d="M4 11h40M4 24h40M4 37h40"/><path d="M4 11h40M4 24h40M4 37h40"/></svg></button></div>
+<nav aria-label="Main"><a href="#music-videos">Music videos</a><a href="#reels">Reels</a><a href="#films">Films</a><a href="#commercial">Commercial</a></nav>
+</header>
+<!-- phones only: opened by the button at the top right -->
+<dialog class="mm" id="mm" aria-label="Menu" tabindex="-1" autofocus><div class="mmt"><a class="name" href="#home" aria-label="Corporate Films, home">Corporate <br>Films</a><button class="ic mb" type="button" id="mx" aria-label="Close menu"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><path class="hz" d="M9 9l30 30M39 9l-30 30"/><path d="M9 9l30 30M39 9l-30 30"/></svg></button></div>
+<nav aria-label="Menu"><a href="#music-videos">Music videos</a><a href="#reels">Reels</a><a href="#films">Films</a><a href="#commercial">Commercial</a></nav>
+<div class="mmb"><a class="bk" href="#book">Book</a><a class="igb" href="https://www.instagram.com/corporate.films/" target="_blank" rel="noopener" aria-label="Instagram, opens in a new tab"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="12"/><circle cx="24" cy="24" r="9.5"/><circle cx="35.5" cy="12.5" r="2.6" fill="currentColor" stroke="none"/></svg>Instagram</a></div></dialog>
+<main>
+<section class="reel" id="reel" aria-label="Reel: Carbon is a Human Cat, J3Mob"><picture><source media="(prefers-reduced-motion:reduce)" srcset="reel-still.jpg"><img src="reel-start.jpg" alt=""></picture></section>
+<div data-view="home">
+<h1 class="sr">Corporate Films, music videos in Los Angeles</h1>
+<section class="band about" id="about"><div class="in">
+<div class="say"><h2>About Corporate Films</h2>
+<p>We shoot music videos in Los Angeles, along with reels, concerts and short films.</p>
+<p>We’ve built sets at home, rigged cameras to cars and carried gear out to the desert to get the shot.</p>
+<div class="acts"><a class="btn" href="#book">Book a shoot</a><a class="btn line" href="#on-set">See us on set</a></div></div>
+<div class="pic"><img loading="lazy" src="col/office-set.webp" alt="A camera pointed at Lonnie in a detective's office set, with a crew member beside him"></div>
+</div>
+<div class="in stats">
+<div class="stat box"><div><b>400k+</b><span>views across all platforms</span></div><i></i><i></i><i></i></div>
+<div class="stat box"><div><b>80+</b><span>videos shot</span></div><i></i><i></i><i></i></div>
+</div>
+</section>
+<section class="band team" id="team"><div class="in">
+<div class="shots"><div class="pic"><img loading="lazy" src="col/jump.webp" alt="Riley O’Doherty in mid-air on a parking structure roof, pointing at the camera, in grainy black and white"><span class="tag">Riley O’Doherty - Co Founder</span></div>
+<div class="pic"><img loading="lazy" src="col/sky.webp" alt="Sky Gommeren leaning beside a cinema camera, in grainy black and white"><span class="tag">Sky Gommeren - Co Founder</span></div></div>
+<div><h2>The team</h2>
+<div class="who">
+<div><h3>Riley O’Doherty</h3><p>Director&nbsp;| Producer&nbsp;| Co-Founder</p><a href="https://www.instagram.com/r_odoc/" target="_blank" rel="noopener">@r_odoc</a></div>
+<div><h3>Sky Gommeren</h3><p>Director of Photography&nbsp;| Marketing&nbsp;| Co-Founder</p><a href="https://www.instagram.com/skygommeren/" target="_blank" rel="noopener">@skygommeren</a><a href="https://skygommeren.com/">skygommeren.com</a></div>
+<div><h3>Brandon Vancour</h3><p>Camera Operator</p><a href="https://www.instagram.com/brandonvancour/" target="_blank" rel="noopener">@brandonvancour</a></div>
+<div><h3>Aimar Portillo</h3><p>Camera Operator&nbsp;| BTS Videographer</p><a href="https://www.instagram.com/aiflics/" target="_blank" rel="noopener">@aiflics</a></div>
+<div><h3>Ronin Sides</h3><p>Gaffer&nbsp;| Special Effects Supervisor</p><a href="https://www.instagram.com/ronind_sides/" target="_blank" rel="noopener">@ronind_sides</a></div>
+<div><h3>Kairo Ringia</h3><p>Editor&nbsp;| Visual Effects</p><a href="https://www.instagram.com/krsvzn/" target="_blank" rel="noopener">@krsvzn</a></div>
+</div></div>
+</div></section>
+
+</div>
+<section class="page" data-view="music-videos" hidden><div class="in"><h2>Music videos</h2><div class="three two" id="videos"></div></div></section>
+<section class="page" data-view="films" hidden><div class="in"><h2>Films</h2><div class="three" id="shorts"></div></div></section>
+<section class="page" data-view="reels" hidden><div class="in"><h2>Reels</h2><div class="three tall" id="reelgrid"></div></div></section>
+<section class="page" data-view="commercial" hidden><div class="in"><h2>Commercial</h2><div class="three" data-empty="3">Coming soon</div></div></section>
+<section class="page room" data-view="on-set" hidden><div class="in">
+<h2>Corporate Guys On Set</h2>
+<div class="pair">
+<figure><div class="pic"><img loading="lazy" src="col/office-room.webp" alt="An apartment living room at night with crew standing at the edge of a small brown-paper set"></div><figcaption>In the room</figcaption></figure>
+<figure><div class="pic"><img loading="lazy" src="col/replace-me.webp" alt="Lonnie in a leather jacket and cap in a dim detective's office"></div><figcaption>On screen</figcaption></figure>
+</div>
+<div class="talls">
+<figure class="wide" style="--m:0.6097;--y:20%"><div class="pic"><img loading="lazy" src="col/car-ride.webp" alt="Four people in a car packed with gear cases, one in costume goggles drinking from a water bottle"></div><figcaption>Company car</figcaption></figure>
+<figure style="--m:0.3902"><div class="pic"><img loading="lazy" src="col/prop-body.webp" alt="A crew member in blue gloves laughing behind a fake torso prop with rubber organs, laid on a moving blanket"></div><figcaption>Practical effects</figcaption></figure>
+<figure style="--m:0.5"><div class="pic"><img loading="lazy" src="col/fully-rigged.webp" alt="A camera operator in sunglasses on an apple box behind a rigged cinema camera, with red circles pointing out a beer bottle clamped to the tripod"></div><figcaption>Fully rigged</figcaption></figure>
+<figure style="--m:0.5"><div class="pic"><img loading="lazy" src="col/festival.webp" alt="Two crew members in sunglasses and festival passes in front of the TCM Classic Film Festival backdrop"></div><figcaption>Business Trip</figcaption></figure>
+<figure style="--m:0.3902"><div class="pic"><img loading="lazy" src="col/street.webp" alt="Three crew members on a curb at night around a cinema camera on a tripod, with a donut shop across the street"></div><figcaption>Between setups</figcaption></figure>
+<figure class="wide" style="--m:0.6097;--y:95%"><div class="pic"><img loading="lazy" src="col/roof.webp" alt="Three crew members on a roof at night with a cinema camera, a tripod held down by sandbags and a plastic chair"></div><figcaption>Corporate on Top</figcaption></figure>
+<figure style="--m:0.5"><div class="pic"><img loading="lazy" src="col/roof-camera.webp" alt="An operator at a strapped-down camera on a roof at night, with crew and an actor on the driveway below"></div><figcaption>High Angle</figcaption></figure>
+<figure style="--m:0.5"><div class="pic"><img loading="lazy" src="col/arri.webp" alt="A crew member holding a large ARRI camera with a zoom lens in a living room"></div><figcaption>Jesus &lt;3</figcaption></figure>
+<figure style="--m:0.5"><div class="pic"><img loading="lazy" src="col/car-mount.webp" alt="A camera strapped to a car door on a metal mount at night, with the driver on its monitors"></div><figcaption>Car mount</figcaption></figure>
+<figure style="--m:0.5"><div class="pic"><img loading="lazy" src="col/rigging-light.webp" alt="A crew member in a headset on a ladder, holding a light stand in a dark room, seen between two people in the foreground"></div><figcaption>Setting the stand</figcaption></figure>
+</div>
+<div class="set">
+<figure><div class="pic"><img loading="lazy" src="col/paint.webp" alt="A performer in a paint-splattered white suit, mask and headlamp in front of a canvas backdrop"></div><figcaption>“Life Is Not Fair”</figcaption></figure>
+<figure><div class="pic"><img loading="lazy" src="col/car-rig.webp" alt="Two people fixing a metal camera mount to a car door at night"></div><figcaption>Car rig for “Too Good For Me”</figcaption></figure>
+<figure><div class="pic"><img loading="lazy" src="col/mine.webp" alt="A camera operator on a boulder above an open pit, filming an actor in an open jacket"></div><figcaption>“Before It All Ends”</figcaption></figure>
+</div>
+<div class="talls">
+<figure class="w" style="--m:0.5"><div class="pic"><img loading="lazy" src="col/bedroom.webp" alt="A crew adjusting a camera, a slate and a curtained bed on a gothic bedroom set"></div><figcaption>Dressing the bedroom set</figcaption></figure>
+<figure class="w" style="--m:0.5"><div class="pic"><img loading="lazy" src="col/night.webp" alt="An operator with a cinema camera on his shoulder, facing a lit house and a large light across a street at night"></div><figcaption>Night exterior</figcaption></figure>
+<figure style="--m:0.5"><div class="pic"><img loading="lazy" src="col/pavilion.webp" alt="Crew silhouettes facing performers lit under a graffiti-covered pavilion at night"></div><figcaption>Lighting the pavilion</figcaption></figure>
+<figure style="--m:0.5"><div class="pic"><img loading="lazy" src="col/band.webp" alt="A cinema camera in the foreground, pointed at a three-piece band in white shirts and ties playing in a dry grass field"></div><figcaption>“Cherry Blossom”</figcaption></figure>
+<figure style="--m:0.5"><div class="pic"><img loading="lazy" src="col/wheelchair.webp" alt="A camera operator riding in a wheelchair, holding the camera low over a red rug while a crew member pushes"></div><figcaption>Wheelchair dolly</figcaption></figure>
+<figure style="--m:0.5"><div class="pic"><img loading="lazy" src="col/tube.webp" alt="A camera operator lit deep orange by a tube light, with a large beetle on the thumb of a hand reaching over the camera"></div><figcaption>Under the tube light</figcaption></figure>
+<figure class="wide" style="--m:0.6097;--y:30%"><div class="pic"><img loading="lazy" src="col/dolly.webp" alt="Two crew members in a pine forest with a camera on a dolly that rides on metal pipe"></div><figcaption>On the dolly</figcaption></figure>
+<figure style="--m:0.3902"><div class="pic"><img loading="lazy" src="col/blue-screen.webp" alt="A performer in a jumpsuit and goggles holding a mop, lit green in front of a blue screen in a small room"></div><figcaption>Cameo</figcaption></figure>
+<figure style="--m:0.5"><div class="pic"><img loading="lazy" src="col/desert.webp" alt="A rigged camera on a tripod beside a red car in the desert, with a crew member working at a monitor stand behind it"></div><figcaption>Desert setup</figcaption></figure>
+<figure style="--m:0.5"><div class="pic"><img loading="lazy" src="col/train.webp" alt="A camera operator sitting on top of a yellow locomotive at night, filming two performers on the platform between two trains"></div><figcaption>“Carbon is a Human Cat”</figcaption></figure>
+<figure class="w" style="--m:0.5;--y:55%"><div class="pic"><img loading="lazy" src="col/cabin.webp" alt="Three crew members in the sun outside a wooden cabin, the one in the middle holding a rigged camera"></div><figcaption>Camera team</figcaption></figure>
+<figure class="w" style="--m:0.5;--y:55%"><div class="pic"><img loading="lazy" src="col/trunk.webp" alt="A crew member carrying an apple box to a car trunk packed with a generator, lights and cases"></div><figcaption>Packed car</figcaption></figure>
+<figure class="w" style="--m:0.5;--y:25%"><div class="pic"><img loading="lazy" src="col/hillside.webp" alt="A camera operator in a red beanie crouched in tall grass over a rigged camera on a wooden apple box"></div><figcaption>Apple box, tall grass</figcaption></figure>
+<figure class="w" style="--m:0.5;--y:20%"><div class="pic"><img loading="lazy" src="col/blue-light.webp" alt="Two crew members in headsets working around a light stand in deep blue light, a tennis ball on the end of its arm"></div><figcaption>Shaping the light</figcaption></figure>
+</div>
+</div></section>
+<section class="page book" data-view="book" hidden><div class="in">
+<div><h2>Got a song coming out?</h2>
+<p>We book by email. Fill in the work order to get a quote, or write to us directly.</p><p><a class="addr" href="mailto:corporatefilmz@gmail.com">corporatefilmz@gmail.com</a></p></div>
+<form class="order" id="order">
+<h3>Work order</h3>
+<div class="row">
+<label for="artist">Artist or band<input id="artist" name="artist" autocomplete="organization" required></label>
+<label for="song">Song or project<input id="song" name="song"></label>
+</div>
+<fieldset><legend>What do you need shot?</legend><div class="pick" id="pick"></div></fieldset>
+<div class="row">
+<div class="when"><label for="when">Shoot date<input id="when" name="when" placeholder="Pick a day" readonly role="combobox" aria-haspopup="dialog" aria-expanded="false" aria-controls="cal" autocomplete="off"></label>
+<div class="cal" id="cal" role="dialog" aria-label="Pick your shoot date" hidden></div></div>
+<label for="link">Link to the track<input id="link" name="link" inputmode="url"></label>
+</div>
+<label for="idea">The idea so far<textarea id="idea" name="idea" rows="3"></textarea></label>
+<div class="acts"><a class="btn" id="send" href="mailto:corporatefilmz@gmail.com">Email for a quote</a><button class="btn line" id="copy">Copy message</button></div>
+<p id="say" role="status"></p>
+</form>
+</div></section>
+</main>
+<footer><span>© 2026 Corporate Films, Los Angeles</span><a href="mailto:corporatefilmz@gmail.com">corporatefilmz@gmail.com</a><a href="https://www.instagram.com/corporate.films/" target="_blank" rel="noopener">Instagram @corporate.films</a></footer>
+
+<script>
+{
+// Edit here: add a film by copying a line. yt is the code at the end of the YouTube link.
+const videos=[
+{t:'Replace Me',a:'Lonnie',y:'2026',yt:'rfGClhGrau0',img:'replace-title',s:'A noir detective story.'},
+{t:'Before the Morning',a:'cthrurio',yt:'bNvVjUj2p58',img:'morning',s:'Over 100K views on YouTube.'},
+{t:'Life Is Not Fair',a:'J3Mob',y:'2024',yt:'dxYhDeRsrP0',img:'life',s:'Hyperpop rap and a lot of haze.'},
+{t:'Too Good For Me',a:'Lonnie',y:'2026',yt:'AibpK73T4PI',img:'too-good',s:'Inspired by David Fincher.'},
+{t:'Carbon is a Human Cat',a:'J3Mob',y:'2026',yt:'ZSXyGgDGVr4',img:'carbon',s:'Run-and-gun around Los Angeles.'},
+{t:'Cherry Blossom',a:'The Ionics',y:'2026',yt:'-KTSIvZ-t2g',img:'cherry',s:'Indie rock on a hillside in Bakersfield.'}];
+// Reels: ig is the code in the Instagram link, after /reel/
+const reels=[ // most viewed first (Instagram, Dec 29 2026); by is the account that posted it, v its view count (leave out if unknown)
+{t:'U a Bad Person',by:'j3mob',ig:'DXSwEErxroy',img:'r-person',v:'13.9K'},
+{t:'Cartman',by:'j3mob',ig:'DXPi95gmijT',img:'r-cartman',v:'12.5K'},
+{t:'Shit Gets Ugly',by:'journey_skye',ig:'DWoqHlLAoFD',img:'r-ugly',v:'10.1K'},
+{t:'Journey Skye',by:'journey_skye',ig:'DanySR3hNVT',img:'r-journey',v:'4,678'},
+{t:'It’s Everything',by:'itseverythingfilm',ig:'DbCwociP0N2',img:'r-everything',s:'Short film teaser',v:'4,553'},
+{t:'The Big Reveal',by:'thatcolorprple',ig:'DN49QCPjnFa',img:'r-reveal',v:'1,018'},
+{t:'Too Good For Me',by:'heylonnie',ig:'DXVSbNQDaIn',img:'r-toogood',s:'Teaser'}, // views not known yet
+{t:'Casanova',by:'calimini_',ig:'DNYjDTjJg32',img:'r-casanova'}, // views not known yet
+{t:'Meet Your Family',by:'calimini_',ig:'DKkQEjHRxj3',img:'r-family'}]; // views not known yet
+const shorts=[
+{t:'Titan',y:'2024',yt:'uS3PiGcjX74',img:'titan',s:'A bounty hunter delivers an important package.'},
+{t:'Monkey Man',y:'',yt:'g8YOJmyveqA',img:'monkey',s:''},
+{t:'Before It All Ends',y:'2026, in progress',yt:'bAv40FTqUrA',img:'before',s:'A man lives for 10,000 years, from the caves to the last human on Earth.'}];
+const kinds=['Music video','Reels','Concert','Short film'];
+const $=i=>document.getElementById(i);
+const film=f=>`<a class="film ${f.w||''}" href="${f.ig?`https://www.instagram.com/reel/${f.ig}/`:`https://www.youtube.com/watch?v=${f.yt}`}" target="_blank" rel="noopener"><div class="box"><div class="pic"><img loading="lazy" src="${f.c?'col':'crt'}/${f.img}.webp" alt=""></div><i></i><i></i><i></i></div><h3>${f.t}</h3>${f.a||f.y?`<p class="by">${[f.a,f.y].filter(Boolean).join(', ')}</p>`:''}${f.s?`<p class="say">${f.s}</p>`:''}</a>`;
+$('videos').innerHTML=videos.map(v=>film({...v,c:1})).join('');
+$('shorts').innerHTML=shorts.map(v=>film({...v,c:1})).join('');
+$('reelgrid').innerHTML=reels.map(f=>`<div>${film(f)}<a class="at" href="https://www.instagram.com/${f.by}/" target="_blank" rel="noopener">@${f.by}</a>${f.v?`<p class="views">${f.v} views</p>`:''}</div>`).join('');
+$('pick').innerHTML=kinds.map((k,i)=>`<label><input type="radio" id="k${i}" name="kind" value="${k}"${i?'':' checked'}><span>${k}</span></label>`).join('');
+const f=$('order');
+const text=()=>{const d=Object.fromEntries(new FormData(f));return [`Hi Corporate Films, I'd like a quote for a shoot.`,`Artist: ${d.artist}`,`Type: ${d.kind}`,d.song&&`Project: ${d.song}`,d.when&&`Shoot date: ${d.when}`,d.link&&`Track: ${d.link}`,d.idea&&`Idea: ${d.idea}`].filter(Boolean).join('\n')};
+f.addEventListener('submit',async e=>{e.preventDefault();const t=text();
+try{await navigator.clipboard.writeText(t);$('say').textContent='Copied. Paste it into an email to corporatefilmz@gmail.com.'}
+catch{$('say').style.whiteSpace='pre-line';$('say').textContent='Copy this into an email to corporatefilmz@gmail.com:\n\n'+t}});
+// Each menu item is its own view. About sits under the reel on the home view.
+const views=[...document.querySelectorAll('[data-view]')];
+const go=()=>{const h=location.hash.slice(1),v=views.some(e=>e.dataset.view===h)?h:'home';
+views.forEach(e=>e.hidden=e.dataset.view!==v);document.body.classList.toggle('inner',v!=='home');
+document.querySelectorAll('.top nav a,.mm nav a,.bk').forEach(a=>a.hash.slice(1)===(v==='home'?h:v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+if(v==='home'&&h==='about')$('about').scrollIntoView();else scrollTo({top:0,behavior:'instant'})};
+if(/claude/.test(location.hostname)&&location.hash)location.hash='home';
+addEventListener('hashchange',go);go();
+
+// Shoot date calendar
+{const w=$('when'),c=$('cal'),now=new Date();now.setHours(0,0,0,0);
+let y=now.getFullYear(),m=now.getMonth(),sel=0;
+const month=()=>new Date(y,m,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+const day=t=>new Date(t).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+const draw=to=>{const first=y===now.getFullYear()&&m===now.getMonth(),n=new Date(y,m+1,0).getDate();let h='';
+for(let i=1;i<=n;i++){const t=+new Date(y,m,i);h+=`<button type="button" data-d="${i}" aria-label="${day(t)}" aria-pressed="${t===sel}"${t===+now?' class="now"':''}${t<+now?' disabled':''}${i===1?` style="grid-column:${new Date(t).getDay()+1}"`:''}>${i}</button>`}
+c.innerHTML=`<div class="hd"><button type="button" data-go="-1" aria-label="Previous month"${first?' disabled':''}>&lt;</button><b aria-live="polite">${month()}</b><button type="button" data-go="1" aria-label="Next month">&gt;</button></div><div class="gr">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<span aria-hidden="true">${x}</span>`).join('')}${h}</div><div class="ft"><button type="button" data-any>Any day this month</button><button type="button" data-clear>Clear</button></div>`;
+if(to)(c.querySelector(to)||c.querySelector('.gr button:enabled'))?.focus({preventScroll:true})};
+const open=()=>{if(!c.hidden)return;if(sel){const d=new Date(sel);y=d.getFullYear();m=d.getMonth()}c.hidden=false;w.setAttribute('aria-expanded','true');draw('[aria-pressed=true]');c.scrollIntoView({block:'nearest'})};
+const close=back=>{if(c.hidden)return;c.hidden=true;w.setAttribute('aria-expanded','false');if(back)w.focus({preventScroll:true})};
+const set=v=>{w.value=v;w.dispatchEvent(new Event('input',{bubbles:true}));close(1)};
+w.addEventListener('click',()=>c.hidden?open():close());
+w.addEventListener('keydown',e=>{if(['Enter',' ','ArrowDown'].includes(e.key)){e.preventDefault();open()}});
+c.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.go){const k=b.dataset.go,d=new Date(y,m+ +k,1);y=d.getFullYear();m=d.getMonth();draw(`[data-go="${k}"]:enabled`)}
+else if(b.dataset.d){sel=+new Date(y,m,b.dataset.d);set(day(sel))}
+else if('any' in b.dataset){sel=0;set(`Any day in ${month()}`)}
+else{sel=0;set('')}});
+c.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key],at=document.activeElement.dataset.d;
+if(e.key==='Escape'){e.preventDefault();close(1)}
+else if(k&&at){e.preventDefault();const d=new Date(y,m,+at+k);if(d<now)return;y=d.getFullYear();m=d.getMonth();draw(`[data-d="${d.getDate()}"]`)}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.when'))close()});
+document.addEventListener('focusin',e=>{if(!e.target.closest('.when'))close()})}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash===location.hash){e.preventDefault();go()}});
+
+// The reel: a muted, looping file beside this page (a lighter one on phones). reel-start.jpg is its first frame, shown until it plays.
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,box=$('reel');let reel=null;
+if(!calm){reel=document.createElement('video');Object.assign(reel,{muted:true,defaultMuted:true,loop:true,playsInline:true,autoplay:true,preload:'auto',disablePictureInPicture:true,tabIndex:-1});reel.setAttribute('muted','');reel.setAttribute('aria-hidden','true');
+reel.addEventListener('playing',()=>box.classList.add('on'));reel.src=innerWidth<=760?box.clientHeight>box.clientWidth*1.1?'reel-tall-2.mp4':'reel-small-2.mp4':'reel-2.mp4';box.append(reel);
+// on opening, the reel waits on its first frame until the dots have half cleared (see loadLive)
+let shown=true;
+const run=()=>document.body.classList.contains('inner')||document.hidden||!shown||$('mm').open?reel.pause():reel.play().catch(()=>{});
+run();addEventListener('hashchange',run);document.addEventListener('visibilitychange',run);$('mm').addEventListener('close',run);$('mb').addEventListener('click',()=>setTimeout(run));
+// no point playing it once it has scrolled away
+if('IntersectionObserver' in window)new IntersectionObserver(l=>{shown=l.at(-1).isIntersecting;run()}).observe(box)}
+document.querySelectorAll('[data-empty]').forEach(e=>{const t=e.textContent;e.innerHTML=Array(+e.dataset.empty).fill(`<div class="box empty"><div class="pic">${t}</div><i></i><i></i><i></i></div>`).join('')});
+
+$('send').addEventListener('click',e=>{if(!f.reportValidity()){e.preventDefault();return}
+const d=new FormData(f);e.currentTarget.href='mailto:corporatefilmz@gmail.com?subject='+encodeURIComponent(`Quote request: ${d.get('artist')}, ${d.get('kind')}`)+'&body='+encodeURIComponent(text());
+$('say').textContent='Opening your email app. If nothing happens, copy the message and send it to corporatefilmz@gmail.com.'});
+{const color=g=>{if(g.nextElementSibling?.className==='co')return;const c=new Image;c.loading='lazy';c.alt='';c.className='co';c.src=g.getAttribute('src').replace('crt/','col/');c.style.objectPosition=getComputedStyle(g).objectPosition;g.after(c)};
+const all=()=>document.querySelectorAll('.pic img[src^="crt/"]').forEach(color);
+// load the color stills up front with a mouse, one at a time on touch
+if(matchMedia('(any-hover:hover)').matches)all();
+else document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')all();else{const g=e.target.closest?.('.film,.pic')?.querySelector('img[src^="crt/"]');if(g)color(g)}})}
+
+// Phone menu
+let tearMenu=()=>{};
+{const m=$('mm'),nav=m.querySelector('nav');
+$('mb').addEventListener('click',()=>{if(m.open)return;m.showModal();m.focus({preventScroll:true});m.scrollTop=0;if(!m.querySelector('.slice'))tearMenu(nav)});
+let keys=false;addEventListener('keydown',()=>keys=true,true);addEventListener('pointerdown',()=>keys=false,true);
+m.addEventListener('close',()=>{if(!keys)document.activeElement?.blur()});
+$('mx').addEventListener('click',()=>m.close());
+m.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))m.close()});
+matchMedia('(min-width:761px)').addEventListener('change',e=>{if(e.matches&&m.open)m.close()})}
+
+// Loading in: on the home page, text tears in sideways and stills load from dithered blur to clear
+if(!calm&&'IntersectionObserver' in window){
+const LOAD=3000,clamp=x=>x<0?0:x>1?1:x;
+const B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+const NS='http://www.w3.org/2000/svg',defs=document.createElementNS(NS,'svg');defs.setAttribute('aria-hidden','true');defs.style.cssText='position:absolute;width:0;height:0';document.body.append(defs);
+let n=0;
+// runs draw(0 to 1) at 24 frames a second unless told otherwise, then done()
+const play=(draw,done,LEN=LOAD,FPS=24)=>{let t0=0,last=-1;const f=t=>{t0||=t;const p=(t-t0)/LEN;if(p>=1)return done();const k=Math.floor((t-t0)*FPS/1000);if(k!==last){last=k;draw(p,k)}requestAnimationFrame(f)};requestAnimationFrame(f)};
+
+// lighter glitch for phones: two copies show a few horizontal strips pushed sideways, cut out of the original
+const lite=document.documentElement.classList.contains('lite');
+const tear=(el,parts,len,freq,stagger)=>{const path=e=>{const p=[];for(;e!==el;e=e.parentNode)p.unshift([...e.parentNode.children].indexOf(e));return p},paths=parts.map(path);
+el.classList.remove('wait');const copies=[0,1].map(()=>{const c=el.cloneNode(true);c.classList.add('slice');c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.inert=true;c.setAttribute('aria-hidden','true');
+c.style.cssText=`position:absolute;margin:0;left:${el.offsetLeft}px;top:${el.offsetTop}px;width:${el.offsetWidth}px;height:${el.offsetHeight}px;visibility:hidden`;el.after(c);return[c,paths.map(p=>p.reduce((e,i)=>e.children[i],c))]});
+const H=el.offsetHeight,strip=Math.max(3,Math.min(26,H*.16));parts.forEach(e=>e.style.opacity=0);
+play((p,k)=>{const left=(1-p)**1.6,burst=p<.22||Math.random()<.2+.55*left;
+const see=parts.map((e,i)=>{const q=(p-stagger*i/parts.length)/.22;return q<=0?0:q>=1?1:Math.random()<.25+.75*q?1:.12});
+parts.forEach((e,i)=>e.style.opacity=see[i]);
+if(!burst){el.style.clipPath='';copies.forEach(([c])=>c.style.visibility='hidden');return}
+let hole='';copies.forEach(([c,ps])=>{let d='';for(let n=0,m=2+Math.random()*(1+H/90)|0;n<m;n++){const y=Math.random()*H|0,h=2+Math.random()*strip|0,b=`M-60 ${y}H3000V${y+h}H-60Z`;d+=b;hole+=b}
+c.style.visibility='visible';c.style.clipPath=`path("${d}")`;c.style.translate=`${((Math.random()-.5)*2*(46*left+5)).toFixed(1)}px 0`;ps.forEach((e,i)=>e.style.opacity=see[i])});
+el.style.clipPath=`path(evenodd,"M-60 -60H3000V${H+60}H-60Z${hole}")`},
+()=>{el.style.clipPath='';parts.forEach(e=>e.style.opacity='');copies.forEach(([c])=>c.remove())},len)};
+const glitch=(el,parts,len,freq=.045,stagger=.5)=>{if(lite)return tear(el,parts,len,freq,stagger);const id='tear'+n++,pad=Math.max(6,3600/(el.offsetHeight||100)),f=document.createElementNS(NS,'filter');
+for(const[k,v]of Object.entries({id,x:'-12%',y:-pad+'%',width:'124%',height:100+2*pad+'%','color-interpolation-filters':'sRGB'}))f.setAttribute(k,v);
+f.innerHTML=`<feTurbulence type="fractalNoise" baseFrequency="0.0001 ${freq}" numOctaves="2" seed="1"/><feComponentTransfer result="n"><feFuncR type="discrete" tableValues="0 .12 .3 .5 .5 .5 .7 .88 1"/></feComponentTransfer>
+<feDisplacementMap in="SourceGraphic" in2="n" xChannelSelector="R" yChannelSelector="A" scale="0" result="a"/><feColorMatrix in="a" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="red"/>
+<feOffset in="a" dx="0" result="b"/><feColorMatrix in="b" values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cyan"/><feBlend in="red" in2="cyan" mode="screen"/>`;
+// keep the tear sideways only: the map's alpha is always 1, so cancel its vertical pull
+f.querySelector('feDisplacementMap').setAttribute('yChannelSelector','B');
+const flat=f.querySelector('feComponentTransfer');flat.insertAdjacentHTML('beforeend','<feFuncB type="linear" slope="0" intercept=".5"/><feFuncA type="linear" slope="0" intercept="1"/>');
+defs.append(f);const turb=f.querySelector('feTurbulence'),map=f.querySelector('feDisplacementMap'),off=f.querySelector('feOffset');
+parts.forEach(e=>e.style.opacity=0);el.classList.remove('wait');el.style.filter=`url(#${id})`;
+play((p,k)=>{
+// hard tears at first, then shorter bursts with still frames between them
+const left=(1-p)**1.6,burst=p<.22||Math.random()<.2+.55*left,amp=burst?150*left+6:0;
+turb.setAttribute('seed',1+(k*7)%97);map.setAttribute('scale',(amp*(.5+Math.random())).toFixed(1));off.setAttribute('dx',(burst?(Math.random()-.5)*18*left:0).toFixed(1));
+parts.forEach((e,i)=>{const q=(p-stagger*i/parts.length)/.22;e.style.opacity=q<=0?0:q>=1?1:Math.random()<.25+.75*q?1:.12})},
+()=>{el.style.filter='';parts.forEach(e=>e.style.opacity='');f.remove()},len)};
+
+const load=(pic,len=2100)=>{const img=pic.querySelector('img');img.loading='eager';const go=()=>{
+const px=pic.clientWidth>1500?3:2,W=Math.max(40,Math.round(pic.clientWidth/px)),H=Math.max(40,Math.round(pic.clientHeight/px)),c=document.createElement('canvas');c.className='load';c.width=W;c.height=H;
+const x=c.getContext('2d'),iw=img.naturalWidth,ih=img.naturalHeight,sc=Math.max(W/iw,H/ih),pos=getComputedStyle(img).objectPosition.split(' ').map(v=>parseFloat(v)/100);
+const sw=W/sc,sh=H/sc,sx=(iw-sw)*(pos[0]??.5),sy=(ih-sh)*(pos[1]??.5),out=x.createImageData(W,H),o=out.data,n=W*H;
+const sheet=(w,h)=>{const e=document.createElement('canvas');e.width=w;e.height=h;const k=e.getContext('2d',{willReadFrequently:true});k.imageSmoothingQuality='high';return[e,k]};
+// ready-made blur levels, each twice as sharp as the one before; frames blend between neighbours so nothing jumps
+const levels=[];
+const level=N=>{const M=h=>Math.max(2,Math.round(h*H/W));let[e,k]=sheet(N,M(N));k.drawImage(img,sx,sy,sw,sh,0,0,N,M(N));
+for(let w=N;w<W;){w=Math.min(W,w*2);const[e2,k2]=sheet(w,w===W?H:M(w));k2.drawImage(e,0,0,e2.width,e2.height);e=e2;k=k2}
+const d=k.getImageData(0,0,W,H).data,v=new Float32Array(n),h=new Uint32Array(256);for(let i=0,q=0;q<n;q++,i+=4){v[q]=(d[i]*77+d[i+1]*150+d[i+2]*29)/256;h[v[q]|0]++}
+let a=0,lo=0,hi=255;for(;lo<255&&(a+=h[lo])<n*.08;lo++);for(a=0;hi>0&&(a+=h[hi])<n*.06;hi--);hi=Math.max(hi,lo+24);
+for(let q=0;q<n;q++)v[q]=clamp((v[q]-lo)/(hi-lo))**.85;return{d,v}};
+const bay=new Float32Array(n);for(let q=0;q<n;q++)bay[q]=B[((q/W|0)&3)*4+(q%W&3)];
+const ease=v=>v*v*(3-2*v);
+const frame=p=>{
+const at=clamp(p/.85)*(levels.length-1),j=Math.min(levels.length-2,at|0),f=at-j,g=1-f,{d,v:va}=levels[j],{d:D,v:vb}=levels[j+1];
+// dots carry the photo's own colors, brighter and darker around the true value; they melt away near the end, then the sharp photo fades up
+const dots=1-ease(clamp((p-.55)/.42)),A=255*(1-ease(clamp((p-.86)/.14))),up=.75*dots,down=1-.62*dots;
+for(let q=0,i=0;q<n;q++,i+=4){const v=va[q]*g+vb[q]*f;const e=v>bay[q]?1+up*(1-v):down;
+o[i]=(d[i]*g+D[i]*f)*e;o[i+1]=(d[i+1]*g+D[i+1]*f)*e;o[i+2]=(d[i+2]*g+D[i+2]*f)*e;o[i+3]=A}
+x.putImageData(out,0,0)};
+try{for(let N=5;N<W;N*=2)levels.push(level(N));levels.push(level(W));frame(0)}catch{pic.classList.remove('wait');return}
+pic.append(c);pic.classList.remove('wait');play(frame,()=>c.remove(),len,lite?30:42)};
+img.complete&&img.naturalWidth?go():(img.addEventListener('load',go,{once:true}),img.addEventListener('error',()=>pic.classList.remove('wait'),{once:true}))};
+
+// the same dots over the reel, which is already playing underneath
+const loadLive=len=>{const img=box.querySelector('img'),begin=()=>{
+const px=box.clientWidth>1500?3:2,W=Math.round(box.clientWidth/px),H=Math.round(box.clientHeight/px),n=W*H,c=document.createElement('canvas');c.className='load';c.width=W;c.height=H;
+const x=c.getContext('2d'),out=x.createImageData(W,H),o=out.data,cv=(w,h,read)=>{const e=document.createElement('canvas');e.width=w;e.height=h;const k=e.getContext('2d',read?{willReadFrequently:true}:{});k.imageSmoothingQuality='high';return[e,k]};
+const steps=[];for(let N=5;N<W;N*=2)steps.push(N);steps.push(W);const [,w]=cv(W,H,true),small=steps.map(N=>cv(N,Math.max(2,Math.round(N*H/W))));
+const bay=new Float32Array(n);for(let q=0;q<n;q++)bay[q]=B[((q/W|0)&3)*4+(q%W&3)];
+const ease=v=>v*v*(3-2*v);let lo=-1,hi=0;
+const frame=p=>{const src=reel.readyState>=2?reel:img,at=clamp(p/.85)*(steps.length-1),j=Math.min(steps.length-2,at|0),f=at-j;
+// shrink the current picture in halves to the two nearest blur levels, then blend them
+const put=(k,al)=>{let from=src;const sw=src.videoWidth||src.naturalWidth,sh=src.videoHeight||src.naturalHeight,q=Math.min(sw/W,sh/H);for(let m=steps.length-2;m>=k;m--){const[e,g]=small[m];from===src?g.drawImage(src,(sw-W*q)/2,(sh-H*q)/2,W*q,H*q,0,0,e.width,e.height):g.drawImage(from,0,0,e.width,e.height);from=e}
+for(let m=k+1;m<Math.min(k+3,steps.length-1);m++){const[e,g]=small[m];g.drawImage(from,0,0,e.width,e.height);from=e}
+w.globalAlpha=al;w.drawImage(from,0,0,W,H)};
+put(j,1);put(j+1,f);
+const d=w.getImageData(0,0,W,H).data,h=new Uint32Array(256);for(let i=0;i<d.length;i+=16)h[(d[i]*77+d[i+1]*150+d[i+2]*29)>>8]++;
+const t=d.length/16;let a=0,l=0,u=255;for(;l<255&&(a+=h[l])<t*.08;l++);for(a=0;u>0&&(a+=h[u])<t*.06;u--);u=Math.max(u,l+24);if(lo<0){lo=l;hi=u}else{lo+=(l-lo)*.3;hi+=(u-hi)*.3}
+const dots=1-ease(clamp((p-.55)/.42)),A=255*(1-ease(clamp((p-.86)/.14))),up=.75*dots,down=1-.62*dots,z=1/(hi-lo);
+for(let q=0,i=0;q<n;q++,i+=4){const R=d[i],G=d[i+1],L=d[i+2];let v=((R*77+G*150+L*29)/256-lo)*z;v=v<0?0:v>1?1:v;const e=v>bay[q]?1+up*(1-v):down;o[i]=R*e;o[i+1]=G*e;o[i+2]=L*e;o[i+3]=A}
+x.putImageData(out,0,0)};
+try{frame(0)}catch{box.classList.remove('wait');return}
+box.append(c);box.classList.remove('wait');play(frame,()=>c.remove(),len,lite?30:42)};
+reel.readyState>=2||img.complete&&img.naturalWidth?begin():(img.addEventListener('load',begin,{once:true}),img.addEventListener('error',()=>box.classList.remove('wait'),{once:true}))};
+
+tearMenu=nav=>glitch(nav,[...nav.children],700,.11,.3);
+// opening: everything starts tearing at once; the logo settles at 1 s, the menu at 2 s, Book and Instagram (the menu button on phones) at 3 s.
+// behind them the reel plays from the start while its dots clear over 3 s
+const boot=document.documentElement.classList;
+if(boot.contains('boot')){box.classList.add('wait');loadLive(3000);
+[['.name',1000],['.top nav',2000],['.icons',3000]].forEach(([sel,len])=>{const e=document.querySelector(sel);if(!e.offsetWidth)return;glitch(e,e.matches('a')?[e]:[...e.children],len,.11,0)});boot.remove('boot')}
+
+const home=document.querySelector('[data-view=home]'),foot=document.querySelector('footer'),q=e=>[...e.querySelectorAll(':scope>*')];
+const say=home.querySelector('.say'),stats=home.querySelector('.stats'),crew=home.querySelector('.team .in>div:last-child');
+const jobs=new Map([[say,()=>glitch(say,q(say),2100)],[stats,()=>glitch(stats,q(stats))],[crew,()=>glitch(crew,[crew.querySelector('h2'),...q(crew.querySelector('.who'))])],[foot,()=>glitch(foot,q(foot))]]);
+// name labels: hidden until their photo has cleared, then they flicker on like a tube warming up (see @keyframes ignite)
+const label=t=>{t.style.visibility='';t.classList.add('on');t.addEventListener('animationend',()=>t.classList.remove('on'),{once:true})};
+home.querySelectorAll('.pic').forEach(e=>{const t=e.querySelector('.tag');if(t)t.style.visibility='hidden';jobs.set(e,()=>{load(e,e.closest('.about')?3150:2100);if(t)setTimeout(()=>label(t),2000)})});
+const start=e=>{const j=jobs.get(e);if(!j||document.body.classList.contains('inner'))return;jobs.delete(e);seen.unobserve(e);end.unobserve(e);(e.closest('.band')||e).classList.remove('dark');j()};
+// nothing below the reel starts until the visitor actually scrolls, even if it is already on screen
+const inView=new Set;let moved=false;
+const note=l=>l.forEach(e=>{if(e.isIntersecting){inView.add(e.target);if(moved)start(e.target)}else inView.delete(e.target)});
+addEventListener('scroll',function f(){if(scrollY<8||document.body.classList.contains('inner'))return;moved=true;removeEventListener('scroll',f);[...inView].forEach(start)},{passive:true});
+const seen=new IntersectionObserver(note,{rootMargin:'0px 0px -18% 0px'}),end=new IntersectionObserver(note);
+jobs.forEach((_,e)=>{e.classList.add('wait');(e.closest('.band')||e).classList.add('dark');(e===foot?end:seen).observe(e);e.addEventListener('focusin',()=>start(e))});
+}
+const hot=window.claude?.hot;
+f.addEventListener('input',()=>hot?.snapshot?.(()=>Object.fromEntries(new FormData(f))));
+hot?.ready?.(d=>{for(const k in d||{})if(f.elements[k])f.elements[k].value=d[k]});
+}
+
+// Scroll bar for phones and any browser that gives its own bar no room
+{const R=document.documentElement,bar=document.createElement('div'),t=bar.appendChild(document.createElement('i'));bar.className='bar';bar.setAttribute('aria-hidden','true');document.body.append(bar);
+let full=0,busy=0;
+const draw=()=>{busy=0;const H=innerHeight,L=Math.max(56,H*H/full-16);t.style.transform='translateY('+(8+Math.min(1,Math.max(0,scrollY/(full-H)))*(H-L-16))+'px)';t.style.height=L+'px'};
+const size=()=>{full=R.scrollHeight;const can=full>innerHeight+4;R.classList.toggle('can-scroll',can);if(can){if(innerWidth<=R.clientWidth)R.classList.add('own-bar');draw()}};
+addEventListener('scroll',()=>{if(!busy&&R.classList.contains('own-bar')){busy=1;requestAnimationFrame(draw)}},{passive:true});
+addEventListener('resize',size);new ResizeObserver(size).observe(document.body);size()}
+</script>
+</body>
+</html>

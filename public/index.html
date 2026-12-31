@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Corporate Films</title>
-<meta name="claude:search" content="A production company website for Corporate Films, which shoots music videos, reels, concerts and short films in Los Angeles. Opens on an edge to edge video reel with the name and menu top left and Book and Instagram buttons top right, then About with two figures boxes. Music videos, reels, films, commercial work, on set photos and a booking work order each have their own view. Black screen, glowing red, wide slanted lettering, high contrast CRT stills and links that flicker on like fluorescent tubes.">
+<meta name="claude:search" content="A production company website for Corporate Films, which shoots music videos, reels, concerts and short films in Los Angeles. Opens on an edge to edge video reel with the name and menu top left and Book and Instagram buttons top right, then About with two figures boxes. Music videos, reels, films, on set photos and a booking work order each have their own view. Black screen, glowing red, wide slanted lettering, high contrast CRT stills and links that flicker on like fluorescent tubes.">
 <meta name="description" content="Corporate Films shoots music videos, reels, concerts and short films in Los Angeles.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://corporatefilms.mov/">
 <meta property="og:title" content="Corporate Films">
-<meta property="og:description" content="Music videos, reels, films and commercials in Los Angeles.">
-<meta property="og:image" content="https://corporatefilms.mov/share-logo.png">
+<meta property="og:description" content="Music videos, reels and films in Los Angeles.">
+<meta property="og:image" content="https://corporatefilms.mov/share-logo-2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Corporate Films: music videos, reels, films, commercial">
+<meta property="og:image:alt" content="Corporate Films: music videos, reels, films">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#030303">
 <link rel="preload" href="slant.woff2" as="font" type="font/woff2" crossorigin>
@@ -110,8 +110,8 @@ html:has(.mm[open]){overflow:hidden}
 
 /* Header: logo top left with the menu under it, Book and Instagram on the right */
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:1px 24px;padding:22px max(4vw,18px) 10px}
-.top nav{grid-column:1/-1;margin-top:-6px;display:flex;flex-wrap:wrap;gap:0 24px}
-.top nav a{position:relative;color:var(--red);padding:10px 0 9px;font-size:13px;line-height:1;text-decoration:none}
+.top nav{grid-column:1/-1;margin-top:-6px;display:flex;justify-content:space-between;width:436px}
+.top nav a{position:relative;color:var(--red);padding:10px 0 9px;font-size:18px;line-height:1;text-decoration:none}
 /* underline draws in from the left; the page you're on keeps it */
 .top nav a::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:2px;background:currentColor;box-shadow:0 0 7px #ff4a30;transform:scaleX(0);transform-origin:0 50%;transition:transform .3333s linear(0.324 0% 12.5%,0.652 12.5% 25%,0.837 25% 37.5%,0.922 37.5% 50%,0.965 50% 62.5%,0.987 62.5% 75%,0.997 75% 87.5%,1 87.5% 100%)}/* cubic-bezier(.3,.7,.2,1) held at 24 fps, 8 frames */
 .top nav a[aria-current]::after{transform:none}
@@ -152,11 +152,11 @@ html:has(.mm[open]){overflow:hidden}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
 @media(max-width:760px){body:not(.inner) header .bk{display:none}}
-@media(max-width:760px){.top{row-gap:1px}.top nav{margin-top:-5px}.name{font-size:min(22px,5.6vw);transform:translate(-.4px,.5px)}.name br{display:inline}.top nav{justify-content:space-between;gap:0}.top nav a{font-size:clamp(9.5px,2.85vw,13px);padding:14px 0 11px}
+@media(max-width:760px){.top{row-gap:1px}.top nav{margin-top:-5px}.name{font-size:min(22px,5.6vw);transform:translate(-.4px,.5px)}.name br{display:inline}.top nav{width:auto}.top nav a{font-size:clamp(12.5px,3.95vw,18px);padding:14px 0 11px}
 @media(max-width:760px){
 body{--lg:min(64px,calc((100vw - 48px - max(8vw,36px))/8.7));
 /* the video fills the first screen under the logo and menu row */
---rh:max(56.25vw,calc(100svh - 53px - clamp(9.5px,2.85vw,13px) - 2*var(--lg)))}body .reel{aspect-ratio:auto;height:var(--rh)}body:not(.inner) .name{font-size:var(--lg);white-space:nowrap}body:not(.inner) header.top{column-gap:12px}}
+--rh:max(56.25vw,calc(100svh - 53px - clamp(12.5px,3.95vw,18px) - 2*var(--lg)))}body .reel{aspect-ratio:auto;height:var(--rh)}body:not(.inner) .name{font-size:var(--lg);white-space:nowrap}body:not(.inner) header.top{column-gap:12px}}
 .about .in{grid-template-columns:minmax(0,1fr)}.about .stats{grid-template-columns:minmax(0,1fr)}}
 
 /* Films, each drawn as a wireframe box */
@@ -315,11 +315,11 @@ if(/^#?(home|about)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion
 <header class="top">
 <a class="name" href="#home" aria-label="Corporate Films, home">Corporate <br>Films</a>
 <div class="icons"><a class="bk" href="#book">Book</a><a class="ic" href="https://www.instagram.com/corporate.films/" target="_blank" rel="noopener" aria-label="Instagram, opens in a new tab"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="12"/><circle cx="24" cy="24" r="9.5"/><circle cx="35.5" cy="12.5" r="2.6" fill="currentColor" stroke="none"/></svg></a><button class="ic mb" type="button" id="mb" aria-haspopup="dialog" aria-label="Open menu"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><path class="hz" d="M4 11h40M4 24h40M4 37h40"/><path d="M4 11h40M4 24h40M4 37h40"/></svg></button></div>
-<nav aria-label="Main"><a href="#music-videos">Music videos</a><a href="#reels">Reels</a><a href="#films">Films</a><a href="#commercial">Commercial</a></nav>
+<nav aria-label="Main"><a href="#music-videos">Music videos</a><a href="#reels">Reels</a><a href="#films">Films</a></nav>
 </header>
 <!-- phones only: opened by the button at the top right -->
 <dialog class="mm" id="mm" aria-label="Menu" tabindex="-1" autofocus><div class="mmt"><a class="name" href="#home" aria-label="Corporate Films, home">Corporate <br>Films</a><button class="ic mb" type="button" id="mx" aria-label="Close menu"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><path class="hz" d="M9 9l30 30M39 9l-30 30"/><path d="M9 9l30 30M39 9l-30 30"/></svg></button></div>
-<nav aria-label="Menu"><a href="#music-videos">Music videos</a><a href="#reels">Reels</a><a href="#films">Films</a><a href="#commercial">Commercial</a></nav>
+<nav aria-label="Menu"><a href="#music-videos">Music videos</a><a href="#reels">Reels</a><a href="#films">Films</a></nav>
 <div class="mmb"><a class="bk" href="#book">Book</a><a class="igb" href="https://www.instagram.com/corporate.films/" target="_blank" rel="noopener" aria-label="Instagram, opens in a new tab"><svg viewBox=".75 .75 46.5 46.5" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="12"/><circle cx="24" cy="24" r="9.5"/><circle cx="35.5" cy="12.5" r="2.6" fill="currentColor" stroke="none"/></svg>Instagram</a></div></dialog>
 <main>
 <section class="reel" id="reel" aria-label="Reel: Carbon is a Human Cat, J3Mob"><picture><source media="(prefers-reduced-motion:reduce)" srcset="reel-still.jpg"><img src="reel-start.jpg" alt=""></picture></section>
@@ -355,7 +355,6 @@ if(/^#?(home|about)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion
 <section class="page" data-view="music-videos" hidden><div class="in"><h2>Music videos</h2><div class="three two" id="videos"></div></div></section>
 <section class="page" data-view="films" hidden><div class="in"><h2>Films</h2><div class="three" id="shorts"></div></div></section>
 <section class="page" data-view="reels" hidden><div class="in"><h2>Reels</h2><div class="three tall" id="reelgrid"></div></div></section>
-<section class="page" data-view="commercial" hidden><div class="in"><h2>Commercial</h2><div class="three" data-empty="3">Coming soon</div></div></section>
 <section class="page room" data-view="on-set" hidden><div class="in">
 <h2>Corporate Guys On Set</h2>
 <div class="pair">
