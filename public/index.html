@@ -292,6 +292,9 @@ input,textarea{width:100%;min-height:46px;border:0;border-bottom:2px solid var(-
 .cal .gr span{color:var(--blue);font-size:15px;padding:6px 0}
 .cal .gr button:hover:enabled{background:#ea5a4540}
 .cal button:disabled{color:#5d6156;cursor:default;text-shadow:none}
+.cal .off,.cal .now:disabled{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.cal .no{margin:10px 0 0;padding:7px 8px;border:1px solid var(--red);color:var(--red);font:18px/1.2 VT323,monospace;text-align:center}
+.cal .ft button:disabled{color:#5d6156;text-decoration:none}
 .cal .now{box-shadow:inset 0 0 0 1px var(--blue)}
 .cal .gr button[aria-pressed=true]{background:var(--red);color:#000;text-shadow:none}
 .cal .ft{display:flex;justify-content:space-between;gap:8px;margin-top:8px;border-top:1px solid var(--dim);padding-top:6px}
@@ -528,14 +531,16 @@ if(v==='home'&&h==='about')$('about').scrollIntoView();else scrollTo({top:0,beha
 if(/claude/.test(location.hostname)&&location.hash)location.hash='home';
 addEventListener('hashchange',go);go();
 
-// Shoot date calendar
+// Shoot date calendar. opens is the first day people can book (year, month, day; months count from 0, so 0 is January). Earlier days are crossed out, and the note goes away by itself once that day comes.
+const opens=new Date(2027,0,22);
 {const w=$('when'),c=$('cal'),now=new Date();now.setHours(0,0,0,0);
-let y=now.getFullYear(),m=now.getMonth(),sel=0;
+const start=opens>now?opens:now,busy=opens>now,short=opens.toLocaleDateString('en-US',{month:'long',day:'numeric'});
+let y=start.getFullYear(),m=start.getMonth(),sel=0;
 const month=()=>new Date(y,m,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
 const day=t=>new Date(t).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
-const draw=to=>{const first=y===now.getFullYear()&&m===now.getMonth(),n=new Date(y,m+1,0).getDate();let h='';
-for(let i=1;i<=n;i++){const t=+new Date(y,m,i);h+=`<button type="button" data-d="${i}" aria-label="${day(t)}" aria-pressed="${t===sel}"${t===+now?' class="now"':''}${t<+now?' disabled':''}${i===1?` style="grid-column:${new Date(t).getDay()+1}"`:''}>${i}</button>`}
-c.innerHTML=`<div class="hd"><button type="button" data-go="-1" aria-label="Previous month"${first?' disabled':''}>&lt;</button><b aria-live="polite">${month()}</b><button type="button" data-go="1" aria-label="Next month">&gt;</button></div><div class="gr">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<span aria-hidden="true">${x}</span>`).join('')}${h}</div><div class="ft"><button type="button" data-any>Any day this month</button><button type="button" data-clear>Clear</button></div>`;
+const draw=to=>{const first=y===now.getFullYear()&&m===now.getMonth(),n=new Date(y,m+1,0).getDate(),part=busy&&y===start.getFullYear()&&m===start.getMonth();let h='';
+for(let i=1;i<=n;i++){const t=+new Date(y,m,i);h+=`<button type="button" data-d="${i}" aria-label="${day(t)}${busy&&t>=+now&&t<+start?', not available':''}" aria-pressed="${t===sel}"${t===+now?' class="now"':busy&&t>+now&&t<+start?' class="off"':''}${t<+start?' disabled':''}${i===1?` style="grid-column:${new Date(t).getDay()+1}"`:''}>${i}</button>`}
+c.innerHTML=`<div class="hd"><button type="button" data-go="-1" aria-label="Previous month"${first?' disabled':''}>&lt;</button><b aria-live="polite">${month()}</b><button type="button" data-go="1" aria-label="Next month">&gt;</button></div><div class="gr">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<span aria-hidden="true">${x}</span>`).join('')}${h}</div>${busy?`<p class="no">Not available to shoot until ${short}</p>`:''}<div class="ft"><button type="button" data-any${new Date(y,m,n)<start?' disabled':''}>Any ${part?'open ':''}day this month</button><button type="button" data-clear>Clear</button></div>`;
 if(to)(c.querySelector(to)||c.querySelector('.gr button:enabled'))?.focus({preventScroll:true})};
 const open=()=>{if(!c.hidden)return;if(sel){const d=new Date(sel);y=d.getFullYear();m=d.getMonth()}c.hidden=false;w.setAttribute('aria-expanded','true');draw('[aria-pressed=true]');c.scrollIntoView({block:'nearest'})};
 const close=back=>{if(c.hidden)return;c.hidden=true;w.setAttribute('aria-expanded','false');if(back)w.focus({preventScroll:true})};
@@ -545,11 +550,11 @@ w.addEventListener('keydown',e=>{if(['Enter',' ','ArrowDown'].includes(e.key)){e
 c.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 if(b.dataset.go){const k=b.dataset.go,d=new Date(y,m+ +k,1);y=d.getFullYear();m=d.getMonth();draw(`[data-go="${k}"]:enabled`)}
 else if(b.dataset.d){sel=+new Date(y,m,b.dataset.d);set(day(sel))}
-else if('any' in b.dataset){sel=0;set(`Any day in ${month()}`)}
+else if('any' in b.dataset){sel=0;set(`Any day in ${month()}${busy&&y===start.getFullYear()&&m===start.getMonth()&&start.getDate()>1?`, from ${short}`:''}`)}
 else{sel=0;set('')}});
 c.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key],at=document.activeElement.dataset.d;
 if(e.key==='Escape'){e.preventDefault();close(1)}
-else if(k&&at){e.preventDefault();const d=new Date(y,m,+at+k);if(d<now)return;y=d.getFullYear();m=d.getMonth();draw(`[data-d="${d.getDate()}"]`)}});
+else if(k&&at){e.preventDefault();const d=new Date(y,m,+at+k);if(d<start)return;y=d.getFullYear();m=d.getMonth();draw(`[data-d="${d.getDate()}"]`)}});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.when'))close()});
 document.addEventListener('focusin',e=>{if(!e.target.closest('.when'))close()})}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash===location.hash){e.preventDefault();go()}});
