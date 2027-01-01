@@ -192,6 +192,9 @@ figcaption{margin-top:10px;color:var(--green)}
 @media(max-width:760px){.room .head,.pair{grid-template-columns:minmax(0,1fr)}.pair .pic{height:auto;aspect-ratio:1.5}.set{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.set figure:last-child{grid-column:span 2}.set .pic{height:52vw}}
 /* rows of two or three. On phones every row holds two photos, sized (--m) so both come out the same height */
 .talls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,2vw,28px);margin-top:clamp(28px,4vw,48px)}.talls figure{grid-column:span 2}.talls .pic{aspect-ratio:.8}.talls img{object-position:50% var(--y,50%)}.talls .w{grid-column:span 3}.talls .w .pic{aspect-ratio:1.25}
+/* the before-and-after pair, as a full-width row among the others (third row on phones too: the photo marked late drops below it) */
+.talls .pair{grid-column:1/-1;width:100%;margin-top:0}.room .talls .pair figure{grid-column:auto;width:auto}.room .talls .pair .pic{aspect-ratio:auto}
+@media(max-width:760px){.talls .late,.talls .pair~figure{order:1}}
 .talls .wide{grid-column:span 4;display:flex;flex-direction:column}.talls .wide .pic{position:relative;flex:1;aspect-ratio:auto}.talls .wide img{position:absolute;inset:0}
 @media(max-width:760px){.talls{display:flex;flex-wrap:wrap;gap:16px 12px}.talls figure{width:calc((100% - 12px)*var(--m))}.talls .w .pic,.talls .wide .pic{flex:none;aspect-ratio:1.25}
 .room .pair{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}.room .pair .pic{height:42vw;aspect-ratio:auto}.room .set{grid-template-columns:.75fr 1.1fr 1.36fr;gap:12px}.room .set figure:last-child{grid-column:auto}.room .set .pic{height:27vw}.room figcaption{font-size:11.5px;line-height:1.3}}
@@ -411,16 +414,16 @@ if(/^#?(home|about)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion
 <section class="page" data-view="reels" hidden><div class="in"><h2>Reels</h2><div class="three tall" id="reelgrid"></div></div></section>
 <section class="page room" data-view="on-set" hidden><div class="in">
 <h2>Corporate Guys On Set</h2>
-<div class="pair">
-<figure><div class="pic"><img loading="lazy" src="col/office-room.webp" alt="An apartment living room at night with crew standing at the edge of a small brown-paper set"></div><figcaption>In the room</figcaption></figure>
-<figure><div class="pic"><img loading="lazy" src="col/replace-me.webp" alt="Lonnie in a leather jacket and cap in a dim detective's office"></div><figcaption>On screen</figcaption></figure>
-</div>
 <div class="talls">
 <figure class="wide" style="--m:0.6097;--y:20%"><div class="pic"><img loading="lazy" src="col/car-ride.webp" alt="Four people in a car packed with gear cases, one in costume goggles drinking from a water bottle"></div><figcaption>Company car</figcaption></figure>
 <figure style="--m:0.3902"><div class="pic"><img loading="lazy" src="col/prop-body.webp" alt="A crew member in blue gloves laughing behind a fake torso prop with rubber organs, laid on a moving blanket"></div><figcaption>Practical effects</figcaption></figure>
 <figure style="--m:0.5"><div class="pic"><img loading="lazy" src="col/fully-rigged.webp" alt="A camera operator in sunglasses on an apple box behind a rigged cinema camera, with red circles pointing out a beer bottle clamped to the tripod"></div><figcaption>Fully rigged</figcaption></figure>
 <figure style="--m:0.5"><div class="pic"><img loading="lazy" src="col/festival.webp" alt="Two crew members in sunglasses and festival passes in front of the TCM Classic Film Festival backdrop"></div><figcaption>Business Trip</figcaption></figure>
-<figure style="--m:0.3902"><div class="pic"><img loading="lazy" src="col/street.webp" alt="Three crew members on a curb at night around a cinema camera on a tripod, with a donut shop across the street"></div><figcaption>Between setups</figcaption></figure>
+<figure class="late" style="--m:0.3902"><div class="pic"><img loading="lazy" src="col/street.webp" alt="Three crew members on a curb at night around a cinema camera on a tripod, with a donut shop across the street"></div><figcaption>Between setups</figcaption></figure>
+<div class="pair">
+<figure><div class="pic"><img loading="lazy" src="col/office-room.webp" alt="An apartment living room at night with crew standing at the edge of a small brown-paper set"></div><figcaption>In the room</figcaption></figure>
+<figure><div class="pic"><img loading="lazy" src="col/replace-me.webp" alt="Lonnie in a leather jacket and cap in a dim detective's office"></div><figcaption>On screen</figcaption></figure>
+</div>
 <figure class="wide" style="--m:0.6097;--y:95%"><div class="pic"><img loading="lazy" src="col/roof.webp" alt="Three crew members on a roof at night with a cinema camera, a tripod held down by sandbags and a plastic chair"></div><figcaption>Corporate on Top</figcaption></figure>
 <figure style="--m:0.5"><div class="pic"><img loading="lazy" src="col/roof-camera.webp" alt="An operator at a strapped-down camera on a roof at night, with crew and an actor on the driveway below"></div><figcaption>High Angle</figcaption></figure>
 <figure style="--m:0.5"><div class="pic"><img loading="lazy" src="col/arri.webp" alt="A crew member holding a large ARRI camera with a zoom lens in a living room"></div><figcaption>Jesus &lt;3</figcaption></figure>
